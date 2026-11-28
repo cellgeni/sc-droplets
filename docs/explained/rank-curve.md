@@ -1,10 +1,10 @@
 ---
-title: The barcode-rank curve
+title: From droplets to the rank curve
 parent: Explained
 nav_order: 1
 ---
 
-# The barcode-rank curve
+# From droplets to the rank curve
 {: .no_toc }
 
 A droplet run reports hundreds of thousands of barcodes, and a few thousand of them are cells.

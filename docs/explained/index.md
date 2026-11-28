@@ -18,7 +18,7 @@ for understanding it is named and linked, not dwelt on.
 
 ## How to read them
 
-Start with [The barcode-rank curve](rank-curve.md). Every family looks at that curve, or at
+Start with [From droplets to the rank curve](rank-curve.md). Every family looks at that curve, or at
 something made from it. Then read a family's page, which builds the idea its members share. A
 tool's page is that idea plus the choices one tool made: which curve, which barcodes, which of
 two equal maxima.
@@ -63,7 +63,7 @@ Every figure and number comes from two of 10x's raw matrices:
   which 10x called 15,257.
 
 The first has a knee anyone can see. The second does not, and that is where the rules part.
-[The barcode-rank curve](rank-curve.md) also labels 10x's cells by type with marker genes: a rough
+[From droplets to the rank curve](rank-curve.md) also labels 10x's cells by type with marker genes: a rough
 label, meant only to show where each type sits on the curve.
 
 `docs/_scripts/explained.py` draws the figures with the methods' own code. The identities the
