@@ -1020,6 +1020,44 @@ def fig_knee_parallel() -> None:
     save(fig, "knee-parallel")
 
 
+def fig_knee_chord_window(p: Sample) -> None:
+    """The chord decides where the curve runs parallel to it: on linear axes, a shallow chord over
+    every barcode touches at the foot of the cliff, a steep one over the barcodes with at least
+    1,000 UMIs at the top."""
+    r_toy, c_toy, kinds = sorted_toy()
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.0))
+    for ax, key, (r, c) in zip(axes, ("toy", "pbmc"), ((r_toy, c_toy), (p.ranks, p.c.astype(np.float64)))):
+        shown = np.arange(2000)
+        handles = []
+        if key == "toy":
+            scatter_kinds(ax, r, c, kinds, shown)
+            ax.set_title("simulated: two chords on linear axes")
+        else:
+            ax.plot(r[shown], c[shown], color=GREY, lw=1.6)
+            ax.set_title(f"{p.label}: two chords on linear axes")
+        for window, colour, name in ((c.size, "#333333", "every barcode"),
+                                     (int(np.sum(c >= 1000)), VERMILLION, "at least 1,000 UMIs")):
+            b = window - 1
+            at = farthest(r, c, 0, b)
+            slope = (c[b] - c[0]) / (r[b] - r[0])
+            end = min(r[b], r[shown[-1]])
+            ax.plot([r[0], end], [c[0], c[0] + slope * (end - r[0])], color=colour, ls="--", lw=1.1)
+            half = 260
+            ax.plot([r[at] - half, r[at] + half], [c[at] - slope * half, c[at] + slope * half], color=colour, lw=2.2, alpha=0.6)
+            handles += ax.plot(r[at], c[at], "o", color=colour, ms=7, zorder=4,
+                               label=f"chord over {name} ({window:,}): falls {abs(slope):,.2f} per rank;\n"
+                                     f"farthest point at rank {at + 1:,}")
+            note(f"{key}.linear_chord.{name}", {"barcodes": int(window), "slope_per_rank": round(float(slope), 3),
+                                               "farthest": int(at + 1)})
+        ax.set_xlim(0, shown[-1] + 1)
+        ax.set_ylim(0, c[0] * 1.05)
+        ax.set_xlabel("rank")
+        ax.set_ylabel("UMIs")
+        ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5, ncol=1)
+    fig.tight_layout()
+    save(fig, "knee-chord-window")
+
+
 def fig_knee_mean(p: Sample) -> None:
     """dropbead's window on PBMC: the chord, the distance, and the mean it amounts to."""
     N = dropseq.MAX_CELLS
@@ -1807,6 +1845,7 @@ def main() -> None:
     if "knee" in pages:
         fig_knee_views(p, q)
         fig_knee_parallel()
+        fig_knee_chord_window(p)
         fig_knee_mean(p)
         fig_knee_cobweb(q)
         fig_knee_powerlaw()

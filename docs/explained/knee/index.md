@@ -74,17 +74,23 @@ and why on the cumulative curve it is a threshold
 
 ## The chord and the parallel tangent
 
+Why a chord? A curve without a bend would lie along the straight line that joins its ends. The
+bend is where the curve strays furthest from that line, so the rule measures each point's
+distance from it.
+
 Fix two points $$A$$ and $$B$$ on a curve and draw the chord between them. The distance of a
 point $$P$$ from the chord is
 
 $$d(P) = \frac{\lvert \det(B - A,\; P - A) \rvert}{\lVert B - A \rVert}$$
 
-The numerator is twice the area of the triangle $$ABP$$, and the denominator is its base, which is
-the same for every $$P$$. So **the farthest point is the one that makes the largest triangle.**
+For two arrows $$u$$ and $$w$$, $$\det(u, w) = u_x w_y - u_y w_x$$ is the signed area of the
+parallelogram they span, and half of it is the triangle they make. So the numerator is twice the
+area of the triangle $$ABP$$, and the denominator is its base, which is the same for every $$P$$.
+**The farthest point is the one that makes the largest triangle.**
 
 ![A curve with its chord, the farthest point, and the tangent there parallel to the chord; the same after stretching the axes]({{ '/assets/explained/knee-parallel.png' | relative_url }})
 
-Two facts follow.
+Three facts follow.
 
 **The farthest point is where the curve runs parallel to the chord.** For a smooth curve
 $$y(x)$$ and a chord of slope $$g$$, the vertical gap to the chord is $$h(x) = y(x) - y(x_A) - g\,(x - x_A)$$.
@@ -99,12 +105,22 @@ triangle's area is multiplied by the same $$\lvert \det M \rvert$$:
 $$\det\big(M(B - A),\; M(P - A)\big) = \det M \cdot \det(B - A,\; P - A)$$
 
 So the largest triangle stays the largest. In the right panel the distances, the triangle and
-the direction of the perpendicular all change, but $$P$$ does not move.
+the direction of the perpendicular all change, but $$P$$ does not move. Several tools normalise
+their axes first: Kneedle and alevin-fry to the unit square, and dropbead divides rank by 15,000.
+That normalisation cannot move their knees.
 
-Several tools normalise their axes first: Kneedle and alevin-fry to the unit square, and dropbead
-divides rank by 15,000. That normalisation cannot move their knees. What does move a knee is
-anything that bends the curve itself: a logarithm, a cumulative sum, or a different pair of
-endpoints.
+**The chord decides where it lands.** The farthest point sits wherever the curve's slope matches
+the chord's, and the chord's slope depends on its ends. On PBMC 1k's linear curve, a chord over
+every barcode falls 0.24 UMIs per rank. The curve is that flat only after the cliff, so the
+farthest point is rank 1,450, at the cliff's foot. A chord over the 1,174 barcodes with at least
+1,000 UMIs, Kneedle's window, falls 47.64 UMIs per rank. The curve is that steep only among its
+first barcodes, so the farthest point is rank 69, at the top:
+
+![Two chords on the linear curve, simulated and PBMC 1k: a shallow chord over every barcode touches the curve at the foot of the cliff, a steep chord over the barcodes with at least 1,000 UMIs touches it at the top]({{ '/assets/explained/knee-chord-window.png' | relative_url }})
+
+The drawing, the rule and the data are the same; only the ends differ. So the window, the set of
+barcodes the chord spans, is part of the rule. What moves a knee is anything that changes the
+curve or its ends: a logarithm, a cumulative sum, or a different window. Rescaling never does.
 
 ## On the cumulative curve, a chord is a mean
 
@@ -238,22 +254,27 @@ count as cells. That moves a knee by a barcode or two.
 
 ## Linear and log-log drawings
 
-The chord's parallel tangent explains the other two drawings as well.
+The parallel tangent, and the window that sets the chord, explain the tools on the other two
+drawings.
 
 ![Left: the linear curve of barcodes with at least 1,000 UMIs, its chord, and the farthest point at rank 69. Right: barcodeRanks' chord on the log-log curve, with its knee at 845 cells]({{ '/assets/explained/knee-linear-loglog.png' | relative_url }})
 
-- **On linear axes** ([Kneedle](kneedle.md)), the chord over the barcodes with at least 1,000
-  UMIs falls by about 48 UMIs per rank. The curve falls that fast only among its first few dozen
-  barcodes, so the farthest point is rank 69, at the very top of the bend. Kneedle's own walk
-  then picks rank 321, still far above the cliff. Linear axes give the largest barcodes the most
-  room, and the knee lands among them.
-- **On log-log axes** ([barcodeRanks](barcoderanks.md) 1.28), the tangency condition reads
-  $$d \log c / d \log r = g$$. The knee is where the local exponent of the curve first matches
-  the chord's average exponent between the plateau and the cliff. That is near the top of the
-  cliff: 845 cells on PBMC 1k.
+- **On linear axes** ([Kneedle](kneedle.md)), the window is the barcodes with at least 1,000
+  UMIs, so the chord is steep and its farthest point is rank 69, at the top of the bend. Kneedle
+  does not take that point itself. It scales both axes to the unit square, takes each point's
+  height above the diagonal, and keeps the first maximum of that height whose fall to the next
+  minimum beats a threshold set by its sensitivity. It stops at rank 321, still far above the
+  cliff.
+- **On log-log axes** ([barcodeRanks](barcoderanks.md) 1.28), the chord runs from the plateau to
+  the cliff, and the tangency condition reads $$d \log c / d \log r = g$$: the curve's local
+  slope, read on [the previous page](../rank-curve.md#log-log-axes) as an elasticity, matches the
+  chord's average slope. That happens near the top of the cliff: 845 cells on PBMC 1k.
 
-So the drawings sort themselves. Log-log and linear knees sit at the top of the bend. Cumulative
-knees sit at the foot of the cliff, where the counts fall below a mean.
+So a knee's place depends on the drawing and the window together. On log-log axes, a chord from
+the plateau to the cliff finds the top of the bend. On linear axes, a short, steep window finds
+the top, and a long, shallow one the foot of the cliff. On the cumulative curve the rule is a
+threshold at the window's mean, which lands at the foot of the cliff when the window holds the
+empty droplets.
 
 ## Curvature and slopes
 
