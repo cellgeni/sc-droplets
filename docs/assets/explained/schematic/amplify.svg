@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t d">
+<title id="t">Pooling and amplification</title>
+<desc id="d">The droplets are broken and their molecules pooled in one tube and copied. One copy, outlined, joins the empty droplet's green barcode to a cell's blue RNA: a chimera.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="28" cy="52" r="16" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9" stroke-dasharray="3 3"/>
+<circle cx="28" cy="52" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="28" cy="52" r="2.7" fill="#CC79A7"/>
+<circle cx="28" cy="100" r="16" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9" stroke-dasharray="3 3"/>
+<circle cx="28" cy="100" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="28" cy="100" r="2.7" fill="#009E73"/>
+<line x1="52" y1="76" x2="78" y2="76" stroke="#9a9a9a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M88 18 L88 118 Q88 136 106 136 L214 136 Q232 136 232 118 L232 18" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<line x1="100.0" y1="34.0" x2="107.0" y2="34.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="107.0" y1="34.0" x2="131.0" y2="34.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164.0" y1="34.0" x2="171.0" y2="34.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="171.0" y1="34.0" x2="195.0" y2="34.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="100.0" y1="55.0" x2="107.0" y2="55.0" stroke="#009E73" stroke-width="2.6" stroke-linecap="round"/><line x1="107.0" y1="55.0" x2="131.0" y2="55.0" stroke="#E69F00" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164.0" y1="55.0" x2="171.0" y2="55.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="171.0" y1="55.0" x2="195.0" y2="55.0" stroke="#E69F00" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="100.0" y1="76.0" x2="107.0" y2="76.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="107.0" y1="76.0" x2="131.0" y2="76.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164.0" y1="76.0" x2="171.0" y2="76.0" stroke="#009E73" stroke-width="2.6" stroke-linecap="round"/><line x1="171.0" y1="76.0" x2="195.0" y2="76.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="159" y="69" width="41" height="14" rx="3" fill="none" stroke="#D55E00" stroke-width="1.1" stroke-dasharray="3 2"/>
+<line x1="100.0" y1="97.0" x2="107.0" y2="97.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="107.0" y1="97.0" x2="131.0" y2="97.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164.0" y1="97.0" x2="171.0" y2="97.0" stroke="#009E73" stroke-width="2.6" stroke-linecap="round"/><line x1="171.0" y1="97.0" x2="195.0" y2="97.0" stroke="#E69F00" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="100.0" y1="118.0" x2="107.0" y2="118.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="107.0" y1="118.0" x2="131.0" y2="118.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164.0" y1="118.0" x2="171.0" y2="118.0" stroke="#CC79A7" stroke-width="2.6" stroke-linecap="round"/><line x1="171.0" y1="118.0" x2="195.0" y2="118.0" stroke="#0072B2" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

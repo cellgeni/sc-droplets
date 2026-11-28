@@ -27,6 +27,47 @@ oracle. Decided (November 2026), from the research notes' summary (`docs/_resear
 5. [ ] alevin's naive Bayes whitelist: a harness from `WhiteList.cpp`, on alevin's own features.
 6. [ ] dropEst's classifier, valiDrops, DropSift, SiftCell: staged oracles, after the above.
 
+## In progress: Explained, a learning section
+
+Beside the reference pages, a section that teaches each family of methods: a page that builds
+the family's idea, then a page per tool that applies it, with figures from the methods' own code
+on PBMC 1k and the spinal cord nuclei, and a few interactive figures. Decided (November 2026):
+named *Explained*; pitched at methods developers (derivations welcome, warm-ups short); figures
+drawn by `docs/_scripts/explained.py` plus small widgets in plain JavaScript; every identity a
+page derives tested against the code (`tests/test_explained.py`); one family first, as a pilot.
+
+1. [x] The section's index, From droplets to the rank curve (first called The barcode-rank
+   curve), and the knee-geometry family with its nine
+   tools (branch `explained-knee`). Findings the pages teach from: a chord on the cumulative curve
+   keeps the barcodes above the window's mean (dropbead, UMI-tools, alevin-fry, zUMIs); the refit
+   loops are maps whose fixed points are the answer, and alevin-fry's ×5 sits past a saddle-node
+   bifurcation that UMI-tools' ×3 does not reach; Kneedle's searched sensitivity picks the first
+   maximum whose fall beats S / (n − 1); alevin's tangent is a count above ln(sum) × the mean
+   below; dropEst's lag scales with the barcodes it is given.
+2. [x] From droplets to the rank curve, revised after review: it now starts from the experiment (five
+   drawn steps; why most droplets hold no cell, by Poisson loading; why an empty droplet is not
+   empty; stray barcodes, which outnumber the droplets and are not sequencing errors), draws the
+   three kinds of barcode, explains the cliff by turning the curve on its side (a sum of each
+   kind's survival count, standing still in the gap), shows where cell types sit (rough marker
+   labels: neurons top the nuclei and glia make the bend; a count cut is a cell-type filter), and
+   gives each of the four drawings its own section. A second review renamed it From droplets to
+   the rank curve and added: the load worked through as a calculation (10x's multiplet table fits
+   about 100,000 droplets) with droplet grids at three loads; drawings of the soup and of the
+   three suspected sources of stray barcodes; the first knee plot as the simulation beside PBMC
+   1k; and one widget, at the end, with all four drawings on a simulation (no sideways view, no
+   barcodes in between).
+3. [x] Knee geometry, revised in the same spirit: it opens with three drawn answers to "what is
+   a bend" (the farthest point from a chord, the greatest curvature, the tangent from the
+   origin); its first figure draws the knees on the simulation beside PBMC 1k; the chord section
+   shows that the chord's ends decide where the tangent lands (correcting "linear knees sit at the
+   top of the bend": it depends on the window); the mean rule is worked by hand on ten barcodes;
+   the refit loop is drawn on the curve, with a how-to-read cobweb and PBMC's flat map; and the
+   power law is derived step by step. The nine tool pages are next.
+4. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
+   against ambient, classifier.
+5. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`
+   as the method pages' is.
+
 ## 0.1.0: how it was built
 
 Every knee and threshold heuristic and every statistical test, each checked against its

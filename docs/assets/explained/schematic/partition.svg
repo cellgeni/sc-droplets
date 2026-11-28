@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t d">
+<title id="t">Partitioning</title>
+<desc id="d">A row of droplets in oil. Each holds a bead and a little orange soup; only one of the five holds a cell.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="6" y="28" width="228" height="94" rx="16" fill="#fdf6df" stroke="#eadfb8" stroke-width="0.9"/>
+<circle cx="32" cy="75" r="19" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="76" cy="75" r="19" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="120" cy="75" r="19" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="164" cy="75" r="19" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="208" cy="75" r="19" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="80" cy="69" r="8" fill="#dceaf6" stroke="#0072B2" stroke-width="0.9"/><circle cx="80" cy="69" r="2.9" fill="#0072B2" fill-opacity="0.55"/>
+<circle cx="28" cy="70" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="28" cy="70" r="2.7" fill="#4a4a4a"/>
+<circle cx="69" cy="82" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="69" cy="82" r="2.7" fill="#4a4a4a"/>
+<circle cx="124" cy="68" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="124" cy="68" r="2.7" fill="#4a4a4a"/>
+<circle cx="158" cy="72" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="158" cy="72" r="2.7" fill="#4a4a4a"/>
+<circle cx="212" cy="70" r="6" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="212" cy="70" r="2.7" fill="#4a4a4a"/>
+<path d="M22.0 88.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M31.0 60.0 q3 -4 6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M72.0 89.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M110.0 86.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M156.0 88.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M164.0 60.0 q3 -4 6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M198.0 86.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round"/>
+</svg>

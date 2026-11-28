@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t d">
+<title id="t">A cell</title>
+<desc id="d">A droplet with a bead, a cell and a little soup; beside it, the rank curve with its plateau, where the cells lie, highlighted in blue.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="56" cy="75" r="44" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="66" cy="68" r="17" fill="#dceaf6" stroke="#0072B2" stroke-width="0.9"/><circle cx="66" cy="68" r="6.1" fill="#0072B2" fill-opacity="0.55"/>
+<circle cx="40" cy="92" r="7" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="40" cy="92" r="3.1" fill="#CC79A7"/>
+<path d="M44.0 50.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round" transform="rotate(-10 44.0 50.0)"/>
+<path d="M70.0 98.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round" transform="rotate(10 70.0 98.0)"/>
+<path d="M54.0 62.0 q3 -4 6 0" fill="none" stroke="#0072B2" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M60.0 76.0 q3 -4 6 0" fill="none" stroke="#0072B2" stroke-width="1.7" stroke-linecap="round" transform="rotate(-15 60.0 76.0)"/>
+<path d="M66.0 60.0 q3 -4 6 0" fill="none" stroke="#0072B2" stroke-width="1.7" stroke-linecap="round" transform="rotate(25 66.0 60.0)"/>
+<line x1="128" y1="16" x2="128" y2="132" stroke="#4a4a4a" stroke-width="0.8"/>
+<line x1="128" y1="132" x2="236" y2="132" stroke="#4a4a4a" stroke-width="0.8"/>
+<path d="M134 26 C152 29 166 35 176 47 C180 52 181 80 183 92 C190 100 204 105 213 111 L215 122 L234 122" fill="none" stroke="#cfcfcf" stroke-width="2.2"/>
+<path d="M134 26 C152 29 166 35 176 47" fill="none" stroke="#0072B2" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

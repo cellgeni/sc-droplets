@@ -3,3 +3,18 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+<!-- On a phone, a wide display formula scrolls inside its own box; and KaTeX's hidden MathML copy of a
+     formula in a table stays inside the table's scroll box instead of widening the page. -->
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .table-wrapper { position: relative; }
+  /* Numbered drawings on the Explained pages: a grid that is three across on a desktop and one on a
+     phone, each drawing with its caption below. */
+  .scd-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 1.2em 0 0.6em; }
+  .scd-panels figure { margin: 0; padding: 10px 12px 12px; border: 1px solid #e6e1e8; border-radius: 8px; background: #fbfafc; }
+  .scd-panels img { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+  .scd-panels figcaption { font-size: 14px; line-height: 1.45; }
+  .scd-step { display: inline-block; min-width: 1.5em; margin-right: 4px; padding: 0 5px; border-radius: 4px; background: #e9e4f2; font-weight: 600; text-align: center; }
+  .scd-key { font-size: 14px; color: #4a4a4a; }
+  .scd-swatch { display: inline-block; width: 0.85em; height: 0.85em; margin: 0 4px 0 8px; border-radius: 2px; vertical-align: -0.08em; }
+</style>
