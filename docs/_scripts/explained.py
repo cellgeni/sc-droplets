@@ -420,36 +420,6 @@ def fig_rank_components() -> None:
     note("toy.gap_decades", round(math.log10(low_cell / top_empty), 2))
 
 
-def fig_rank_toy() -> None:
-    from sc_droplets.simulate import simulate_droplets
-
-    adata = simulate_droplets(seed=0)
-    totals = np.asarray(adata.X.sum(axis=1)).ravel()
-    truth = adata.obs["truth"].to_numpy()
-    order = np.argsort(-totals, kind="stable")
-    ranks = np.arange(1, totals.size + 1)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
-    ax = axes[0]
-    for kind in ("low", "empty", "cell"):
-        at = truth[order] == kind
-        ax.scatter(ranks[at], totals[order][at], s=2, color=TRUTH_COLOURS[kind], linewidths=0,
-                   label=TRUTH_LABELS[kind], rasterized=True)
-    rank_axes(ax)
-    ax.set_title("Simulated: the rank curve, coloured by what each barcode holds")
-    ax.legend(markerscale=5, loc="lower left")
-    ax = axes[1]
-    bins = np.linspace(0, math.log10(totals.max()) + 0.05, 70)
-    stacks = [np.log10(totals[truth == k]) for k in ("low", "empty", "cell")]
-    ax.hist(stacks, bins=bins, stacked=True, color=[TRUTH_COLOURS[k] for k in ("low", "empty", "cell")])
-    ax.set_yscale("log")
-    ax.set_xlabel("UMIs (log10)")
-    ax.set_ylabel("barcodes")
-    ax.set_title("The same totals as a histogram")
-    fig.tight_layout()
-    save(fig, "rank-toy")
-    note("toy.n", {k: int(np.sum(truth == k)) for k in ("cell", "empty", "low")})
-
-
 def fig_rank_anatomy(p: Sample) -> None:
     fig, ax = plt.subplots(figsize=(7.2, 4.4))
     draw_curve(ax, p)
@@ -1764,7 +1734,6 @@ def main() -> None:
             note_rank_counts(s)
         note_poisson()
         fig_rank_components()
-        fig_rank_toy()
         fig_rank_anatomy(p)
         fig_rank_survival(p)
         fig_rank_views(p)

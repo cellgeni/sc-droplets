@@ -153,56 +153,93 @@ The blue points are the 1,222 barcodes 10x called cells. Each kind of barcode ow
 Between the plateau and the shoulder the curve falls off a cliff, and where the cliff starts, the
 curve bends: the knee.
 
-A simulation makes the parts explicit. The package's simulator (`scd.simulate_droplets`) draws
-log-normal totals for 1,500 cells, 8,000 empty droplets and 30,000 stray barcodes:
+## Why the curve falls off a cliff
 
-![A simulated rank curve coloured by kind of barcode, and the histogram of the same totals]({{ '/assets/explained/rank-toy.png' | relative_url }})
+Read the curve where the cells end. PBMC 1k has 1,174 barcodes with at least 1,000 UMIs and 1,844
+with at least 30. From 1,000 UMIs down to 30, a factor of 33, the curve moves 670 ranks; the next
+factor of three, down to 10 UMIs, takes 20,580 more. Why is the fall so abrupt?
 
-Each kind of barcode owns a stretch of the curve, and each is a hump in the histogram on the
-right. Move the sliders to change the populations. The cliff only exists when cells hold far more
-than empty droplets: bring the two medians within a factor of ten of each other, and the cliff
-becomes a bend.
+### Turn the curve on its side
 
-<div class="scd-widget" data-widget="toy"></div>
-
-## A survival function on its side
-
-The curve has a simpler description when you turn it on its side. Read it as "how many barcodes
-have at least this many UMIs":
+A rank is a count of barcodes. The barcode at rank $$r$$ has the $$r$$-th largest total, so $$r$$
+barcodes hold at least as much as it does. Ask the same question the other way round, for any
+count $$c$$:
 
 $$r(c) = \#\{\, b : t_b \ge c \,\}$$
 
-This is the empirical survival function of the totals, scaled by the number of barcodes. The
-rank curve is the same function with its axes swapped. With three populations it is a sum of
-three survival functions:
+the number of barcodes with at least $$c$$ UMIs. It is also the rank of the last barcode with at
+least $$c$$, so it is the rank curve with its axes swapped: the same curve, turned on its side. In
+this form the three kinds of barcode simply add up. The barcodes with at least $$c$$ UMIs are the
+cells with at least $$c$$, plus the empty droplets with at least $$c$$, plus the stray barcodes
+with at least $$c$$:
 
-$$r(c) = N_{\text{cell}}\, S_{\text{cell}}(c) + N_{\text{empty}}\, S_{\text{empty}}(c) + N_{\text{err}}\, S_{\text{err}}(c)$$
+$$r(c) = N_{\text{cell}}\, S_{\text{cell}}(c) + N_{\text{empty}}\, S_{\text{empty}}(c) + N_{\text{stray}}\, S_{\text{stray}}(c)$$
 
-Several features of the curve follow from this sum:
+Here $$N_k$$ is the number of barcodes of kind $$k$$, and $$S_k(c)$$ is the share of them with at
+least $$c$$ UMIs: the kind's survival function, as statistics calls the chance of lasting past a
+value. (It is written with "at least" rather than the usual "more than", so that $$r(c)$$ counts
+a barcode with exactly $$c$$.)
 
-- **Above the ambient range** only cells contribute, so $$r(c) = N_{\text{cell}} S_{\text{cell}}(c)$$.
-  This is the plateau, read sideways.
-- **Between the two populations** few barcodes have counts. There, $$r(c)$$ barely changes: it
-  holds near $$N_{\text{cell}}$$ while $$c$$ falls by a factor of a hundred. Drawn the usual way
-  round, that flat stretch of $$r(c)$$ is the vertical cliff, and it stands at the rank equal to
-  the number of cells. The cliff is vertical when no barcode lies between the populations. It
-  leans when barcodes fill the gap: low-quality cells, cell fragments, or droplets rich in ambient
-  RNA.
-- **Within a population**, $$r(c)$$ falls fastest where that population's counts are densest.
+A simulation shows each term. The package's simulator (`scd.simulate_droplets`) draws 1,500 cells
+around 3,000 UMIs, 8,000 empty droplets around 15 and 30,000 stray barcodes around 2:
 
-![The PBMC 1k rank curve turned on its side above the histogram of its log totals]({{ '/assets/explained/rank-survival.png' | relative_url }})
+![On the left, each kind's count of barcodes at or above c and their sum, drawn against c; on the right, the same simulation as a rank curve, with the gap between the kinds shaded in both]({{ '/assets/explained/rank-components.png' | relative_url }})
 
-The last point is the bridge to the histogram. Write $$u = \log_{10} c$$. The barcodes whose log
-total lies between $$u$$ and $$u + du$$ number $$r(10^u) - r(10^{u + du})$$. So the histogram of
-log totals is $$-\,dr/du$$, the slope of the sideways curve. Each steep fall in the top panel
-is a hump in the bottom one.
+Read the sum on the left from large counts down:
 
-The rank curve and the histogram hold the same information: one is the integral, the other the
-derivative. The families differ in which one they read:
+- **Above the soup**, only cells reach $$c$$, so $$r(c) = N_{\text{cell}} S_{\text{cell}}(c)$$: the
+  plateau, read sideways.
+- **In the gap** between the largest empty droplet (108 UMIs) and the smallest cell (388), every
+  cell holds more than $$c$$ and no empty droplet holds as much: $$S_{\text{cell}} = 1$$ and
+  $$S_{\text{empty}} = 0$$. The sum stands still at $$N_{\text{cell}} = 1{,}500$$ while $$c$$ falls
+  by 0.56 decades. Turned back, as on the right, a flat stretch of $$r(c)$$ is a vertical stretch
+  of the rank curve: the cliff, standing at the rank equal to the number of cells.
+- **In the soup**, the empty droplets join, and $$r(c)$$ climbs by thousands within a factor of
+  ten: the shoulder.
 
-- **Knee geometry** reads the integral. It is smooth, so rules on it need little smoothing.
-- **Density rules** read the derivative. A derivative of data is noisy, so they choose a
-  bandwidth.
+So the cliff is the gap between two populations, seen from the side. A droplet holds a cell or it
+does not, and nothing in the experiment makes half a cell, so the gap is nearly empty. The cliff's
+two dimensions each have a cause:
+
+- **Its height** is the width of the gap in counts, $$\log_{10}$$(smallest cell / largest empty
+  droplet) decades. That is less than the ratio of the medians, 200 in the simulation, because
+  both populations spread toward each other. The more empty droplets there are, the further the
+  largest of them reaches.
+- **Its width** is the number of barcodes that fall into the gap: damaged cells, fragments of
+  cells, droplets that caught more soup than most. With $$k$$ of them the cliff runs from rank
+  $$N_{\text{cell}}$$ to $$N_{\text{cell}} + k$$, which on log axes is
+  $$\log_{10}(1 + k / N_{\text{cell}})$$ decades. In PBMC 1k the cliff runs from rank 1,174 to
+  1,844, only 0.2 decades, so it looks almost vertical.
+
+In the widget, turn the curve on its side and move the sliders. Bring the two medians within a
+factor of ten of each other, and the gap closes: the cliff becomes a bend. Add barcodes in
+between, and the cliff leans.
+
+<div class="scd-widget" data-widget="toy"></div>
+
+PBMC 1k on its side behaves the same way. Split into 10x's cells and everything else, the sum holds
+near the 1,222 cells all the way from 1,000 UMIs down to 30:
+
+![PBMC 1k on its side: 10x's cells, everything else and their sum, above the histogram of the same totals]({{ '/assets/explained/rank-survival.png' | relative_url }})
+
+### The slope is the histogram
+
+The sideways curve also explains the histogram below it. Write $$u = \log_{10} c$$. The barcodes
+whose log total lies between $$u$$ and $$u + du$$ are the ones the sideways curve loses across that
+step, $$r(10^u) - r(10^{u + du})$$. So the histogram of log totals is the slope of the sideways
+curve, turned over:
+
+$$-\frac{dr}{du} = \sum_k N_k\, f_k(u)$$
+
+where $$f_k$$ is kind $$k$$'s density of log totals. Each steep fall in the top panel is a hump in
+the bottom one, and the flat stretch of the cliff is the valley between humps. The families of
+methods divide along these lines:
+
+- **Knee geometry** reads $$r$$ itself. Rules that measure distance from a chord need no
+  smoothing; rules that measure curvature do.
+- **Density** rules read $$-dr/du$$ and look for its valley. A derivative of data is noisy, so
+  they choose a bandwidth.
+- **Mixture** rules fit the right-hand side: one component $$N_k f_k$$ per kind.
 
 ## Four ways to draw it
 
