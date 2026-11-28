@@ -468,11 +468,11 @@
       else drawSide(g, groups, total, maxCount, topEmpty, lowCell);
       drawHistogram(g, keys, kinds, total, maxCount, groups);
       shown.forEach(function (grp, i) {
-        svgEl("rect", { x: 330 - 110, y: 20 + i * 15, width: 9, height: 9, fill: grp.colour }, g);
-        svgEl("text", { x: 330 - 97, y: 28 + i * 15 }, g).textContent = grp.label;
+        svgEl("rect", { x: 330 - 110, y: 16 + i * 13, width: 9, height: 9, fill: grp.colour }, g);
+        svgEl("text", { x: 330 - 97, y: 24 + i * 13 }, g).textContent = grp.label;
       });
       if (state.view === "side") {
-        var y = 28 + shown.length * 15;
+        var y = 24 + shown.length * 13;
         svgEl("line", { x1: 330 - 110, x2: 330 - 101, y1: y - 4, y2: y - 4, stroke: C.ink, "stroke-width": 1.6, "stroke-dasharray": "3 2" }, g);
         svgEl("text", { x: 330 - 97, y: y }, g).textContent = "their sum, r(c)";
       }
@@ -508,7 +508,8 @@
     }
 
     function drawSide(g, groups, total, maxCount, topEmpty, lowCell) {
-      var sx = scale(1, maxCount * 1.2, 60, 330, true), sy = scale(1, total * 1.3, 250, 14, true);
+      // headroom above the counts, so the legend clears the line at the number of cells
+      var sx = scale(1, maxCount * 1.2, 60, 330, true), sy = scale(1, total * 4, 250, 14, true);
       if (topEmpty < lowCell) svgEl("rect", { x: sx(topEmpty), y: 14, width: Math.max(0, sx(lowCell) - sx(topEmpty)), height: 236, fill: "#eeeeee" }, g);
       drawAxes(g, sx, sy, "UMIs, c (log)", "barcodes with at least c (log)");
       var grid = [];
