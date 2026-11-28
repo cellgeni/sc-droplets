@@ -522,6 +522,168 @@ def fig_rank_views(p: Sample) -> None:
     note("pbmc.share_held_by_tenx", round(float(share[p.tenx_ranks.size - 1]), 3))
 
 
+def sorted_toy() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The simulation as the rank curve sees it: ranks, totals in decreasing order, and kinds."""
+    totals, truth = toy()
+    order = np.argsort(-totals, kind="stable")
+    return np.arange(1, totals.size + 1, dtype=np.float64), totals[order].astype(np.float64), truth[order]
+
+
+def scatter_kinds(ax, x: np.ndarray, y: np.ndarray, kinds: np.ndarray, picks: Optional[np.ndarray] = None) -> None:
+    picks = np.arange(x.size) if picks is None else picks
+    for kind in ("low", "empty", "cell"):
+        at = picks[kinds[picks] == kind]
+        ax.scatter(x[at], y[at], s=2, color=TRUTH_COLOURS[kind], linewidths=0, label=TRUTH_LABELS[kind], rasterized=True)
+
+
+def dense_top(n: int, top: int = 3000, most: int = 3000) -> np.ndarray:
+    """Indices for a curve on linear axes: every one of the first `top`, and `most` spread over the rest."""
+    return np.unique(np.concatenate([np.arange(min(top, n)), np.linspace(0, n - 1, most).round().astype(np.int64)]))
+
+
+def fig_rank_view_linear(p: Sample) -> None:
+    r, c, kinds = sorted_toy()
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.5))
+    for ax, s in zip(axes, (None, p)):
+        if s is None:
+            scatter_kinds(ax, r, c, kinds, dense_top(c.size))
+            ax.set_title("simulated, coloured by kind")
+            ax.legend(markerscale=5, loc="lower right", bbox_to_anchor=(1.0, 0.07), fontsize=8)
+            x, y, inset_kinds = r, c, kinds
+        else:
+            picks = dense_top(s.n)
+            ax.plot(s.ranks[picks], s.c[picks], color=GREY, lw=1.4)
+            ax.set_title(f"{s.label}")
+            x, y, inset_kinds = s.ranks, s.c.astype(np.float64), None
+        ax.set_xlabel("rank")
+        ax.set_ylabel("UMIs")
+        ax.ticklabel_format(style="plain")
+        inset = ax.inset_axes([0.42, 0.42, 0.55, 0.52])
+        top = 2000
+        if inset_kinds is None:
+            inset.plot(x[:top], y[:top], color=GREY, lw=1.2)
+            tenx = s.tenx_ranks[s.tenx_ranks <= top] - 1
+            inset.scatter(x[tenx], y[tenx], s=2, color=BLUE, linewidths=0, zorder=2)
+            inset.annotate("a bend near 300", (321, s.c[320]), (700, s.c[0] * 0.75), fontsize=8,
+                           arrowprops={"arrowstyle": "->", "color": "k"})
+        else:
+            scatter_kinds(inset, x[:top], y[:top], inset_kinds[:top])
+        inset.set_xlim(0, top)
+        inset.set_title(f"the top {top:,} ranks", fontsize=8)
+        inset.tick_params(labelsize=7)
+    fig.tight_layout()
+    save(fig, "rank-view-linear")
+
+
+def fit_slope(c: np.ndarray, lo: int, hi: int) -> float:
+    """a in c = k r^-a, fitted by least squares on log axes over ranks lo .. hi (1-based)."""
+    ranks = np.arange(lo, hi + 1, dtype=np.float64)
+    return -float(np.polyfit(np.log10(ranks), np.log10(c[lo - 1: hi].astype(np.float64)), 1)[0])
+
+
+def fig_rank_view_loglog(p: Sample) -> None:
+    r, c, kinds = sorted_toy()
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+    ax = axes[0]
+    scatter_kinds(ax, r, c, kinds, thin(c.size))
+    rank_axes(ax)
+    ax.set_title("simulated, coloured by kind")
+    ax.legend(markerscale=5, loc="lower left", fontsize=8)
+    ax = axes[1]
+    draw_curve(ax, p)
+    draw_tenx(ax, p, label=False)
+    rank_axes(ax)
+    ax.set_title(f"{p.label}, with the slope of three stretches")
+    plateau = fit_slope(p.c, 10, 1000)
+    shoulder = fit_slope(p.c, 2000, 50000)
+    hi, lo = survival(p.c, [300, 100])
+    cliff = math.log10(300 / 100) / math.log10(lo / hi)
+    for (r1, r2), a, offset, text, where in (((10, 1000), plateau, 0.35, f"a = {plateau:.2f}", (25, 900)),
+                                             ((2000, 50000), shoulder, 0.4, f"a = {shoulder:.2f}", (3e3, 2.2))):
+        y1 = p.c[r1 - 1] * offset
+        ax.plot([r1, r2], [y1, y1 * (r2 / r1) ** -a], color="k", lw=1, ls="--")
+        ax.text(*where, text, fontsize=8)
+    ax.annotate(f"a = {cliff:.0f} between\n300 and 100 UMIs", (hi * 1.05, 170), (40, 20), fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": "k"})
+    ones = int(np.sum(p.c == 1))
+    ax.annotate(f"ties: {ones:,} barcodes\nshare 1 UMI", (1.6e5, 1), (2.5e3, 0.12), fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.set_ylim(0.08, None)
+    fig.tight_layout()
+    save(fig, "rank-view-loglog")
+    note("pbmc.loglog.plateau_slope_ranks_10_to_1000", round(plateau, 2))
+    note("pbmc.loglog.shoulder_slope_ranks_2000_to_50000", round(shoulder, 2))
+    note("pbmc.loglog.cliff_slope_300_to_100_umis", round(cliff, 1))
+    note("pbmc.loglog.ranks_at_300_and_100_umis", [int(hi), int(lo)])
+
+
+def fig_rank_view_cumulative(p: Sample) -> None:
+    r, c, kinds = sorted_toy()
+    share = np.cumsum(c) / c.sum()
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+    ax = axes[0]
+    scatter_kinds(ax, r, share, kinds, thin(c.size))
+    toy_cells = float(c[kinds == "cell"].sum() / c.sum())
+    ax.axhline(toy_cells, color=BLUE, lw=0.8, ls=":")
+    ax.text(1.3, toy_cells - 0.04, f"the cells hold {toy_cells:.0%}", fontsize=8, va="top")
+    ax.set_title("simulated, coloured by kind")
+    ax.legend(markerscale=5, loc="lower right", fontsize=8)
+    ax = axes[1]
+    full = p.cum / p.cum[-1]
+    picks = thin(p.n)
+    ax.plot(p.ranks[picks], full[picks], color=GREY, lw=1.4)
+    tenx = p.tenx_ranks - 1
+    ax.scatter(p.ranks[tenx], full[tenx], s=3, color=BLUE, linewidths=0, zorder=2)
+    held = float(p.c[tenx].sum() / p.cum[-1])
+    ax.axhline(held, color=BLUE, lw=0.8, ls=":")
+    ax.text(1.3, held - 0.04, f"10x's cells hold {held:.1%}", fontsize=8, va="top")
+    ax.set_title(f"{p.label}")
+    inset = ax.inset_axes([0.5, 0.12, 0.45, 0.45])
+    picks = dense_top(p.n)
+    inset.plot(p.ranks[picks], full[picks], color=GREY, lw=1.2)
+    inset.set_xlim(0, p.n)
+    inset.set_xticks([0, 100000, 200000], ["0", "100,000", "200,000"])
+    inset.set_title("against rank itself", fontsize=8)
+    inset.tick_params(labelsize=7)
+    for axis in axes:
+        axis.set_xscale("log")
+        axis.set_xlabel("rank (log)")
+        axis.set_ylabel("share of all UMIs")
+        axis.set_ylim(0, 1.04)
+    fig.tight_layout()
+    save(fig, "rank-view-cumulative")
+    note("toy.share_held_by_cells", round(toy_cells, 3))
+
+
+def fig_rank_view_density(p: Sample) -> None:
+    _, c, kinds = sorted_toy()
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+    ax = axes[0]
+    bins = np.linspace(0, math.log10(c.max()) + 0.05, 70)
+    order = ("low", "empty", "cell")
+    ax.hist([np.log10(c[kinds == k]) for k in order], bins=bins, stacked=True, color=[TRUTH_COLOURS[k] for k in order],
+            label=[TRUTH_LABELS[k] for k in order])
+    ax.set_title("simulated, coloured by kind")
+    ax.legend(fontsize=8, loc="upper right")
+    ax = axes[1]
+    logc = np.log10(p.c.astype(np.float64))
+    bins = np.linspace(0, logc.max() + 0.05, 90)
+    heights, _, _ = ax.hist(logc, bins=bins, color=GREY)
+    ax.hist(logc[p.tenx_ranks - 1], bins=bins, color=BLUE)
+    ax.annotate("1, 2 and 3 UMIs:\nbars at 0, 0.30, 0.48", (0.5, 1.2e4), (1.0, 2e4), fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.annotate("the valley", (2.3, 6), (2.0, 300), fontsize=8, arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.set_title(f"{p.label}, 10x's cells in blue")
+    for axis in axes:
+        axis.set_yscale("log")
+        axis.set_xlabel("UMIs (log10)")
+        axis.set_ylabel("barcodes per bin (log)")
+    axes[0].set_ylim(0.7, None)
+    axes[1].set_ylim(0.7, heights.max() * 8)
+    fig.tight_layout()
+    save(fig, "rank-view-density")
+
+
 def fig_rank_nuclei(p: Sample, q: Sample) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)
     for ax, s in zip(axes, (p, q)):
@@ -1583,6 +1745,10 @@ def main() -> None:
         fig_rank_views(p)
         fig_rank_nuclei(p, q)
         fig_rank_types(p, q)
+        fig_rank_view_linear(p)
+        fig_rank_view_loglog(p)
+        fig_rank_view_cumulative(p)
+        fig_rank_view_density(p)
     if "knee" in pages:
         fig_knee_views(p, q)
         fig_knee_parallel()
