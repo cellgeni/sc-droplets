@@ -56,9 +56,16 @@ page derives tested against the code (`tests/test_explained.py`); one family fir
    three suspected sources of stray barcodes; the first knee plot as the simulation beside PBMC
    1k; and one widget, at the end, with all four drawings on a simulation (no sideways view, no
    barcodes in between).
-3. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
+3. [x] Knee geometry, revised in the same spirit: it opens with three drawn answers to "what is
+   a bend" (the farthest point from a chord, the greatest curvature, the tangent from the
+   origin); its first figure draws the knees on the simulation beside PBMC 1k; the chord section
+   shows that the chord's ends decide where the tangent lands (correcting "linear knees sit at the
+   top of the bend": it depends on the window); the mean rule is worked by hand on ten barcodes;
+   the refit loop is drawn on the curve, with a how-to-read cobweb and PBMC's flat map; and the
+   power law is derived step by step. The nine tool pages are next.
+4. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
    against ambient, classifier.
-4. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`
+5. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`
    as the method pages' is.
 
 ## 0.1.0: how it was built

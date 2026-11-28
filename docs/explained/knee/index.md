@@ -426,9 +426,11 @@ the same numbers as tables.
 ## What to take away
 
 - **A knee belongs to a drawing.** Choose the drawing (linear, log-log, cumulative) and you have
-  mostly chosen the knee.
-- **The farthest point from a chord is where the curve runs parallel to it.** Rescaling the axes
-  never moves it; logarithms, cumulative sums and other endpoints do.
+  mostly chosen the knee. On the simulation only the cumulative drawings find its 1,500 cells.
+- **The farthest point from a chord is where the curve runs parallel to it,** so the chord's ends
+  decide where it lands: a long, shallow chord finds the foot of the cliff, a short, steep one the
+  top of the bend. Rescaling the axes never moves it; logarithms, cumulative sums and other
+  windows do.
 - **On the cumulative curve, the rule is a threshold:** the last barcode above the window's mean.
   The window (the top 15,000, at least 100, or every barcode) decides where it lands.
 - **Refitting turns the rule into a map, and its fixed points are the answer.** On a sharp cliff

@@ -14,7 +14,9 @@ nav_order: 10
   four drawings of the rank curve; the identities they derive are tested
   (`tests/test_explained.py`). From droplets to the rank curve starts from the experiment, drawn
   in five steps, works the loading arithmetic through, and explains the soup, the stray barcodes,
-  the cliff and where cell types sit on the curve.
+  the cliff and where cell types sit on the curve. Knee geometry opens with three drawn answers to
+  "what is a bend", draws its knees on the simulation beside PBMC 1k, works the mean rule by hand
+  and draws the refit loop on the curve.
 - The overview no longer calls the one- and two-UMI barcodes sequencing errors: the raw matrix
   lists only valid barcodes, and these belong to no droplet.
 - On a phone, wide formulas no longer widen the page.
