@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t d">
+<title id="t">An empty droplet</title>
+<desc id="d">A droplet with a bead and a little soup, but no cell; beside it, the rank curve with its shoulder, where the empty droplets lie, highlighted in orange.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="56" cy="75" r="44" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.9"/>
+<circle cx="48" cy="80" r="7" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.7"/><circle cx="48" cy="80" r="3.1" fill="#009E73"/>
+<path d="M36.0 58.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round" transform="rotate(-10 36.0 58.0)"/>
+<path d="M58.0 96.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round" transform="rotate(10 58.0 96.0)"/>
+<path d="M62.0 62.0 q3 -4 6 0 t6 0" fill="none" stroke="#E69F00" stroke-width="1.7" stroke-linecap="round" transform="rotate(20 62.0 62.0)"/>
+<line x1="128" y1="16" x2="128" y2="132" stroke="#4a4a4a" stroke-width="0.8"/>
+<line x1="128" y1="132" x2="236" y2="132" stroke="#4a4a4a" stroke-width="0.8"/>
+<path d="M134 26 C152 29 166 35 176 47 C180 52 181 80 183 92 C190 100 204 105 213 111 L215 122 L234 122" fill="none" stroke="#cfcfcf" stroke-width="2.2"/>
+<path d="M183 92 C190 100 204 105 213 111" fill="none" stroke="#E69F00" stroke-width="3.6" stroke-linecap="round"/>
+</svg>
