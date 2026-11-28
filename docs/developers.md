@@ -121,9 +121,10 @@ wrong; details that matter; further reading.
 - An identity a page derives (for example, that a chord on the cumulative curve keeps the
   barcodes above a mean) goes into `tests/test_explained.py`, recomputed independently of the
   method, and is asserted on the public matrices by the script.
-- The interactive figures (`docs/assets/explained/widgets.js`) are plain JavaScript on the
-  run-length-coded totals in `docs/assets/explained/curves/`. They illustrate; the numbers on the
-  page come from the package.
+- The interactive figures (`docs/assets/explained/widgets.js`) are plain JavaScript. The knee
+  pages' read the run-length-coded totals in `docs/assets/explained/curves/`; the rank-curve page's
+  draws the same simulation as its figures (`TOY` in the script). They illustrate; the numbers on
+  the page come from the package.
 - Drawings of the experiment are hand-written SVGs in `docs/assets/explained/schematic/`, with no
   text in them: the page places them in a `.scd-panels` grid and captions them in plain HTML
   (kramdown does not read Markdown inside HTML, so no links or formulas there). The grid is three

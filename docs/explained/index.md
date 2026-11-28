@@ -63,10 +63,11 @@ Every figure and number comes from two of 10x's raw matrices:
   which 10x called 15,257.
 
 The first has a knee anyone can see. The second does not, and that is where the rules part.
-[From droplets to the rank curve](rank-curve.md) also labels 10x's cells by type with marker genes: a rough
-label, meant only to show where each type sits on the curve.
+[From droplets to the rank curve](rank-curve.md) also labels 10x's cells by type with marker
+genes: a rough label, meant only to show where each type sits on the curve.
 
 `docs/_scripts/explained.py` draws the figures with the methods' own code. The identities the
 pages derive are checked against that code twice: by `tests/test_explained.py` on simulated
-data, and by the script on both matrices. The interactive figures compute from those identities
-on the same two matrices. They illustrate; the numbers the pages quote come from the package.
+data, and by the script on both matrices. The interactive figures on the knee pages compute from
+those identities on the same two matrices; the one at the end of the first page draws its
+simulation. They illustrate; the numbers the pages quote come from the package.

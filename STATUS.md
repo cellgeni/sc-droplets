@@ -36,20 +36,26 @@ named *Explained*; pitched at methods developers (derivations welcome, warm-ups 
 drawn by `docs/_scripts/explained.py` plus small widgets in plain JavaScript; every identity a
 page derives tested against the code (`tests/test_explained.py`); one family first, as a pilot.
 
-1. [x] The section's index, The barcode-rank curve, and the knee-geometry family with its nine
+1. [x] The section's index, From droplets to the rank curve (first called The barcode-rank
+   curve), and the knee-geometry family with its nine
    tools (branch `explained-knee`). Findings the pages teach from: a chord on the cumulative curve
    keeps the barcodes above the window's mean (dropbead, UMI-tools, alevin-fry, zUMIs); the refit
    loops are maps whose fixed points are the answer, and alevin-fry's ×5 sits past a saddle-node
    bifurcation that UMI-tools' ×3 does not reach; Kneedle's searched sensitivity picks the first
    maximum whose fall beats S / (n − 1); alevin's tangent is a count above ln(sum) × the mean
    below; dropEst's lag scales with the barcodes it is given.
-2. [x] The barcode-rank curve, revised after review: it now starts from the experiment (five
+2. [x] From droplets to the rank curve, revised after review: it now starts from the experiment (five
    drawn steps; why most droplets hold no cell, by Poisson loading; why an empty droplet is not
    empty; stray barcodes, which outnumber the droplets and are not sequencing errors), draws the
    three kinds of barcode, explains the cliff by turning the curve on its side (a sum of each
    kind's survival count, standing still in the gap), shows where cell types sit (rough marker
    labels: neurons top the nuclei and glia make the bend; a count cut is a cell-type filter), and
-   gives each of the four drawings its own section.
+   gives each of the four drawings its own section. A second review renamed it From droplets to
+   the rank curve and added: the load worked through as a calculation (10x's multiplet table fits
+   about 100,000 droplets) with droplet grids at three loads; drawings of the soup and of the
+   three suspected sources of stray barcodes; the first knee plot as the simulation beside PBMC
+   1k; and one widget, at the end, with all four drawings on a simulation (no sideways view, no
+   barcodes in between).
 3. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
    against ambient, classifier.
 4. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`

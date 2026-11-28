@@ -7,13 +7,14 @@ nav_order: 10
 
 ## Unreleased
 
-- *Explained*, a new section that teaches the methods rather than specifying them: The
-  barcode-rank curve, and the knee-geometry family with a page for each of its nine tools. Their
+- *Explained*, a new section that teaches the methods rather than specifying them: From droplets
+  to the rank curve, and the knee-geometry family with a page for each of its nine tools. Their
   figures come from the methods' own code on PBMC 1k and spinal cord nuclei
-  (`docs/_scripts/explained.py`), with interactive figures for the chord, the refit loop and a toy
-  rank curve; the identities they derive are tested (`tests/test_explained.py`). The barcode-rank
-  curve starts from the experiment, drawn in five steps, and explains the cliff, the soup and
-  where cell types sit on the curve.
+  (`docs/_scripts/explained.py`), with interactive figures for the chord, the refit loop and the
+  four drawings of the rank curve; the identities they derive are tested
+  (`tests/test_explained.py`). From droplets to the rank curve starts from the experiment, drawn
+  in five steps, works the loading arithmetic through, and explains the soup, the stray barcodes,
+  the cliff and where cell types sit on the curve.
 - The overview no longer calls the one- and two-UMI barcodes sequencing errors: the raw matrix
   lists only valid barcodes, and these belong to no droplet.
 - On a phone, wide formulas no longer widen the page.

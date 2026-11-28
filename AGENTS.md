@@ -201,8 +201,10 @@ this file, for people; keep the two in step.
   links back to it. Tool pages follow a light template (the rule; why it lands where it does;
   where it goes wrong; details that matter; further reading). Every number they quote is printed
   by `explained.py`, and every identity they derive is in `tests/test_explained.py`. The
-  interactive figures are plain JavaScript (`docs/assets/explained/widgets.js`) on run-length-coded
-  totals in `docs/assets/explained/curves/`; they illustrate, and the pages quote the package.
+  interactive figures are plain JavaScript (`docs/assets/explained/widgets.js`): the knee pages'
+  read run-length-coded totals in `docs/assets/explained/curves/`, and the rank-curve page's draws
+  the simulation the page's figures use (`TOY` in `explained.py`). They illustrate, and the pages
+  quote the package.
   Drawings of the experiment are hand-written, text-free SVGs in
   `docs/assets/explained/schematic/`, placed in a `.scd-panels` grid (`docs/_includes/head_custom.html`)
   with plain HTML captions, so the words stay searchable and readable on a phone. The rank-curve
