@@ -280,6 +280,68 @@ def rho(a: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
+def survival(c: np.ndarray, at) -> np.ndarray:
+    """r(c): how many barcodes hold at least each count, read off totals sorted in decreasing
+    order. It is also the rank of the last barcode with at least that count."""
+    return np.searchsorted(-c, -np.asarray(at, dtype=np.float64), side="right")
+
+
+def doublet_share(lam: float) -> float:
+    """Poisson loading with lam cells per droplet: the share of droplets with a cell that hold
+    two or more."""
+    return 1 - lam * math.exp(-lam) / (1 - math.exp(-lam))
+
+
+def lambda_for_doublets(share: float) -> float:
+    lo, hi = 1e-9, 5.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if doublet_share(mid) < share else (lo, mid)
+    return (lo + hi) / 2
+
+
+SURVIVAL_AT = (1000, 300, 100, 30, 10, 3)
+TOTAL_BINS = ((1, 1), (2, 2), (3, 9), (10, 29), (30, 99), (100, 299), (300, 999), (1000, None))
+#: The barcodes that hold at least this many UMIs are the cells and the droplets of soup; below
+#: it lie the stray barcodes (a lower floor for whole cells, whose soup is thinner).
+DROPLET_FLOOR = {"pbmc": 3, "nuclei": 30}
+
+
+def note_rank_counts(s: Sample) -> None:
+    """How many barcodes hold how much, the rank curve on its side, and how many droplets the
+    curve implies: the counts the rank-curve page quotes."""
+    c, t = s.c, s.totals
+    by_total = {}
+    for lo, hi in TOTAL_BINS:
+        inside = (c >= lo) & (c <= hi) if hi else (c >= lo)
+        by_total[f"{lo}-{hi}" if hi else f"{lo}+"] = int(inside.sum())
+    note(f"{s.key}.barcodes_by_total", by_total)
+    r = survival(c, SURVIVAL_AT)
+    for k, at in zip(r, SURVIVAL_AT):
+        assert int(k) == int(np.sum(t >= at)), (s.key, "survival", at)
+    note(f"{s.key}.survival", {at: int(k) for at, k in zip(SURVIVAL_AT, r)})
+    cells = s.tenx_ranks.size
+    droplets = int(survival(c, [DROPLET_FLOOR[s.key]])[0])  # cells and droplets of soup together
+    note(f"{s.key}.cells_and_droplets", droplets)
+    note(f"{s.key}.droplets_per_cell", round(droplets / cells, 1))
+    lam = cells / droplets
+    note(f"{s.key}.lambda", round(lam, 4))
+    note(f"{s.key}.doublet_share_at_lambda", round(doublet_share(lam), 4))
+    tenx = np.zeros(s.n, dtype=bool)
+    tenx[s.tenx_ranks - 1] = True
+    soup = c[~tenx & (c >= DROPLET_FLOOR[s.key])]
+    note(f"{s.key}.soup_percentiles_50_90_99", [float(np.percentile(soup, q)) for q in (50, 90, 99)])
+    note(f"{s.key}.smallest_tenx_cell", int(c[s.tenx_ranks - 1].min()))
+    note(f"{s.key}.share_of_umis_in_tenx_cells", round(float(c[tenx].sum() / c.sum()), 3))
+    note(f"{s.key}.share_of_umis_in_one_or_two", round(float(c[c <= 2].sum() / c.sum()), 4))
+
+
+def note_poisson() -> None:
+    lam = lambda_for_doublets(0.01)
+    note("poisson.lambda_for_1pct_doublets", round(lam, 4))
+    note("poisson.empty_at_1pct_doublets", round(math.exp(-lam), 3))
+
+
 def fig_rank_toy() -> None:
     from sc_droplets.simulate import simulate_droplets
 
@@ -1258,6 +1320,9 @@ def main() -> None:
         note_refits(s)
     print("identities hold on both matrices")
     if "rank-curve" in pages:
+        for s in (p, q):
+            note_rank_counts(s)
+        note_poisson()
         fig_rank_toy()
         fig_rank_anatomy(p)
         fig_rank_survival(p)
