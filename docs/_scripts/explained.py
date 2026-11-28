@@ -336,12 +336,24 @@ def note_rank_counts(s: Sample) -> None:
     note(f"{s.key}.smallest_tenx_cell", int(c[s.tenx_ranks - 1].min()))
     note(f"{s.key}.share_of_umis_in_tenx_cells", round(float(c[tenx].sum() / c.sum()), 3))
     note(f"{s.key}.share_of_umis_in_one_or_two", round(float(c[c <= 2].sum() / c.sum()), 4))
+    note(f"{s.key}.barcodes_with_one_or_two", int(np.sum(c <= 2)))
+    note(f"{s.key}.not_called_at_or_above_floor", int(np.sum(~tenx & (c >= DROPLET_FLOOR[s.key]))))
+    top, bottom = survival(c, [1000, 30])
+    note(f"{s.key}.decades_of_rank_from_1000_to_30_umis", round(math.log10(bottom / top), 2))
+
+
+#: 10x's multiplet rates for 3' v3.1 at 1,000 and 10,000 cells recovered (user guide CG000204).
+MULTIPLET_RATES = (0.008, 0.076)
 
 
 def note_poisson() -> None:
     lam = lambda_for_doublets(0.01)
     note("poisson.lambda_for_1pct_doublets", round(lam, 4))
     note("poisson.empty_at_1pct_doublets", round(math.exp(-lam), 3))
+    for rate in MULTIPLET_RATES:
+        lam = lambda_for_doublets(rate)
+        note(f"poisson.at_{rate}_multiplets", {"lambda": round(lam, 3), "empty": round(math.exp(-lam), 3)})
+    note("toy.median_ratio", round(TOY["cell_umis"] / TOY["empty_umis"]))
 
 
 #: The simulation the rank-curve page draws, which is also the toy widget's default: the package's
@@ -449,7 +461,7 @@ def fig_rank_anatomy(p: Sample) -> None:
     ax.annotate("the cliff", (knee, 1000), (5e3, 3e3), arrowprops={"arrowstyle": "->", "color": "k"})
     ax.annotate("empty droplets: a shoulder", (2e4, p.c[19999]), (3e4, 1.2e2),
                 arrowprops={"arrowstyle": "->", "color": "k"})
-    ax.annotate("error barcodes: the tail", (1.5e5, 1.2), (5e2, 1.5), arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.annotate("stray barcodes: the tail", (1.5e5, 1.2), (5e2, 1.5), arrowprops={"arrowstyle": "->", "color": "k"})
     ax.set_title(f"{p.label}: {p.n:,} barcodes with a count")
     ax.legend(loc="upper right", markerscale=4)
     fig.tight_layout()
