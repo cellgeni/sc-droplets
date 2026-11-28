@@ -344,6 +344,19 @@ def note_rank_counts(s: Sample) -> None:
 
 #: 10x's multiplet rates for 3' v3.1 at 1,000 and 10,000 cells recovered (user guide CG000204).
 MULTIPLET_RATES = (0.008, 0.076)
+#: The cells its guide loads for those recoveries (about 60 % are recovered).
+LOADED = (1600, 16000)
+#: Droplets per channel, about (Zheng et al. 2017), for the page's worked example.
+DROPLETS = 100_000
+#: The loads the page draws: 10x's two, and as many cells as droplets.
+LOADS = (0.016, 0.16, 1.0)
+
+
+def poisson_shares(lam: float) -> Tuple[float, float, float]:
+    """Poisson loading with lam cells per droplet: the shares of droplets with no cell, one cell,
+    and two or more."""
+    empty, one = math.exp(-lam), lam * math.exp(-lam)
+    return empty, one, 1 - empty - one
 
 
 def note_poisson() -> None:
@@ -353,7 +366,60 @@ def note_poisson() -> None:
     for rate in MULTIPLET_RATES:
         lam = lambda_for_doublets(rate)
         note(f"poisson.at_{rate}_multiplets", {"lambda": round(lam, 3), "empty": round(math.exp(-lam), 3)})
+    note("poisson.droplets_implied_by_10x", {n: round(n / lambda_for_doublets(rate)) for n, rate in
+                                             zip(LOADED, MULTIPLET_RATES)})
+    per = {}
+    for lam in LOADS:
+        empty, one, more = poisson_shares(lam)
+        per[lam] = {"empty": round(DROPLETS * empty), "one": round(DROPLETS * one), "two_or_more": round(DROPLETS * more),
+                    "doublet_share": round(doublet_share(lam), 4)}
+    note(f"poisson.per_{DROPLETS}_droplets", per)
     note("toy.median_ratio", round(TOY["cell_umis"] / TOY["empty_umis"]))
+
+
+def fig_rank_loading() -> None:
+    """Droplets at three loads, as random draws, above the share of each kind against the load."""
+    fig = plt.figure(figsize=(10.5, 6.8))
+    grid = fig.add_gridspec(2, 3, height_ratios=[1.05, 1], hspace=0.42, wspace=0.12)
+    empty_fill, one_fill, more_fill = "#ffffff", "#dceaf6", "#fbe3d6"
+    for column, lam in enumerate(LOADS):
+        ax = fig.add_subplot(grid[0, column])
+        k = np.random.default_rng(column + 1).poisson(lam, 200)
+        for index, cells in enumerate(k):
+            x, y = index % 20, 9 - index // 20
+            fill, edge = (empty_fill, LIGHT) if cells == 0 else (one_fill, BLUE) if cells == 1 else (more_fill, VERMILLION)
+            ax.add_patch(plt.Circle((x, y), 0.42, facecolor=fill, edgecolor=edge, lw=0.8))
+            for j in range(int(cells)):
+                angle = 2 * math.pi * j / max(int(cells), 1)
+                dx, dy = (0.0, 0.0) if cells == 1 else (0.2 * math.cos(angle), 0.2 * math.sin(angle))
+                ax.add_patch(plt.Circle((x + dx, y + dy), 0.09, color=BLUE if cells == 1 else VERMILLION))
+        ax.set_xlim(-0.6, 19.6)
+        ax.set_ylim(-0.6, 9.6)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        loaded = round(lam * DROPLETS)
+        ax.set_title(f"{loaded:,} cells into {DROPLETS:,} droplets\n" + r"load $\lambda$" + f" = {lam:g}", fontsize=9.5)
+        ax.text(9.5, -1.2, f"of these 200: {np.sum(k == 0)} empty,\n{np.sum(k == 1)} with one cell, {np.sum(k >= 2)} with two or more",
+                ha="center", va="top", fontsize=8.5)
+        note(f"poisson.grid_{lam:g}", {"empty": int(np.sum(k == 0)), "one": int(np.sum(k == 1)), "more": int(np.sum(k >= 2))})
+    ax = fig.add_subplot(grid[1, :])
+    lam = np.logspace(math.log10(0.003), math.log10(3), 400)
+    empty, one, more = (np.array(v) for v in zip(*(poisson_shares(x) for x in lam)))
+    ax.plot(lam, empty, color=GREY, lw=1.8, label="no cell")
+    ax.plot(lam, one, color=BLUE, lw=1.8, label="one cell")
+    ax.plot(lam, more, color=VERMILLION, lw=1.8, label="two or more")
+    ax.plot(lam, more / (one + more), color="k", lw=1.3, ls=(0, (4, 2)), label="doublets among droplets with a cell")
+    for x in LOADS:
+        ax.axvline(x, color="#999999", lw=0.8, ls=":")
+    ax.set_xscale("log")
+    ax.set_xlabel(r"load $\lambda$: cells per droplet (log)")
+    ax.set_ylabel("share")
+    ax.set_ylim(0, 1.02)
+    ax.legend(loc="center left", fontsize=9)
+    ax.set_title("every load at once: fewer empty droplets cost more doublets", fontsize=10)
+    fig.savefig(OUT / "rank-loading.png", dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
+    print("  rank-loading.png")
 
 
 #: The simulation the rank-curve page draws, which is also the toy widget's default: the package's
@@ -1707,6 +1773,7 @@ def main() -> None:
         for s in (p, q):
             note_rank_counts(s)
         note_poisson()
+        fig_rank_loading()
         fig_rank_components()
         fig_rank_anatomy(p)
         fig_rank_survival(p)

@@ -57,27 +57,53 @@ counts the molecules that droplet held, whatever they were.
 
 ### Why most droplets hold no cell
 
-Cells reach the chip at random, so the number of cells in a droplet is close to Poisson. With
-$$\lambda$$ cells per droplet on average,
+Cells reach the chip at random, so how many a droplet catches is a matter of chance. Three numbers
+decide it:
 
-$$P(k \text{ cells}) = \frac{e^{-\lambda} \lambda^k}{k!}$$
+- $$D$$, the number of droplets: about 100,000 per channel (Zheng et al. 2017). PBMC 1k's curve
+  agrees: it has 105,520 barcodes with at least 3 UMIs, about one for each droplet that caught a
+  bead.
+- $$N$$, the number of cells loaded.
+- The load $$\lambda = N / D$$: the number of cells per droplet, on average.
 
-Two cells in one droplet share a barcode. Such a doublet looks like a single cell that never
-existed, so a run is planned to keep doublets rare. Among the droplets that hold a cell, the share
-with more than one is
+Each cell lands independently of the others, so the number in any one droplet follows a Poisson
+distribution with mean $$\lambda$$. That fixes the share of droplets of each kind:
+
+| droplets with | share of all droplets |
+|---|---|
+| no cell | $$e^{-\lambda}$$ |
+| one cell | $$\lambda e^{-\lambda}$$ |
+| two or more cells | $$1 - e^{-\lambda} - \lambda e^{-\lambda}$$ |
+
+Multiply each share by $$D$$ to get counts. Two cells in one droplet share a barcode: a doublet,
+which looks like a single cell that never existed. Of the droplets that hold any cell, the share
+holding two or more is
 
 $$\frac{1 - e^{-\lambda} - \lambda e^{-\lambda}}{1 - e^{-\lambda}} \approx \frac{\lambda}{2}$$
 
-so the doublet rate is set by $$\lambda$$, and $$\lambda$$ by how many cells are loaded. Keeping
-doublets to 1 % of the cells needs $$\lambda \approx 0.020$$, and then 98 % of droplets hold no
-cell. 10x's user guide for 3′ v3.1 lists 0.8 % multiplets for 1,000 cells recovered, rising to
-7.6 % for 10,000. Even at that heaviest load the same arithmetic gives $$\lambda \approx 0.16$$,
-and 86 % of droplets stay empty. Empty droplets are not a fault of the method: they are the price
-of rare doublets.
+so the load sets the doublet rate. 10x's user guide for 3′ v3.1 plans a run this way: load 1,600
+cells to recover about 1,000, or 16,000 to recover about 10,000. With 100,000 droplets:
 
-The curve counts its own droplets. PBMC 1k has 105,520 barcodes with at least 3 UMIs: its 1,222
-cells and, near enough, one barcode for every droplet that caught a bead but no cell. That is one
-cell for every 86 droplets, $$\lambda \approx 0.012$$.
+| | 1,600 cells loaded | 16,000 cells loaded |
+|---|---|---|
+| load $$\lambda$$ | 0.016 | 0.16 |
+| empty droplets | 98,413 | 85,214 |
+| droplets with one cell | 1,575 | 13,634 |
+| droplets with two or more | 13 | 1,151 |
+| doublets among the droplets with a cell | 0.8 % | 7.8 % |
+
+The guide lists 0.8 % and 7.6 % multiplets for these loads: the same arithmetic, with about
+100,000 droplets (its rates fit 99,733 and 102,526). Only about 60 % of the cells loaded are
+recovered as cells, so PBMC 1k's 1,222 called cells among its 105,520 droplets put a floor of
+0.012 under its load.
+
+![Grids of 200 droplets at loads of 0.016, 0.16 and 1, with empty droplets white, single cells blue and multiplets vermillion, above the share of each kind of droplet against the load]({{ '/assets/explained/rank-loading.png' | relative_url }})
+
+The grids draw 200 droplets at each load; the curves below show every load at once. Fewer empty
+droplets cost more doublets. Keeping doublets to 1 % of the cells needs $$\lambda \approx 0.020$$,
+and then 98 % of droplets hold no cell. The heavier load in the table still leaves 85 % empty, and
+loading as many cells as droplets ($$\lambda = 1$$) would make 42 % of the occupied droplets
+doublets. Empty droplets are not a fault of the method: they are the price of rare doublets.
 
 ### Why an empty droplet is not empty
 
