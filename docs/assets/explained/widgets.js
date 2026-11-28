@@ -406,9 +406,27 @@
     return out;
   }
 
+  function logUniform(n, lo, hi, seed) {
+    var rand = mulberry32(seed), out = new Float64Array(n), a = Math.log(lo), b = Math.log(hi);
+    for (var i = 0; i < n; i++) out[i] = Math.max(1, Math.round(Math.exp(a + (b - a) * rand())));
+    return out;
+  }
+
+  /** How many of the values (sorted, increasing) are at least c. */
+  function atLeast(sorted, c) {
+    var lo = 0, hi = sorted.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (sorted[mid] < c) lo = mid + 1; else hi = mid; }
+    return sorted.length - lo;
+  }
+
+  // The defaults are the rank-curve page's simulated figure: docs/_scripts/explained.py's TOY.
   function toyWidget(root) {
-    var state = { cells: 1500, cellSize: 3000, empty: 8000, emptySize: 40 };
+    var state = { cells: 1500, cellSize: 3000, empty: 8000, emptySize: 15, between: 0, view: "rank" };
     var controls = htmlEl("div", { "class": "scd-controls" }, root);
+    var pickView = buttons(controls, [{ label: "rank curve", value: "rank" }, { label: "on its side", value: "side" }], function (v) {
+      state.view = v; pickView(v); schedule();
+    });
+    pickView(state.view);
     function logSlider(label, key, min, max) {
       var s = slider(controls, label, Math.log10(min), Math.log10(max), 0.01, Math.log10(state[key]), function (v) {
         state[key] = Math.round(Math.pow(10, v)); schedule();
@@ -418,7 +436,10 @@
     }
     var all = [logSlider("cells", "cells", 100, 20000), logSlider("UMIs per cell (median)", "cellSize", 200, 30000),
                logSlider("empty droplets", "empty", 1000, 200000), logSlider("UMIs per empty droplet", "emptySize", 2, 1000)];
-    var svg = svgEl("svg", { viewBox: "0 0 640 300", role: "img", "aria-label": "A simulated rank curve and the histogram of its log totals" }, root);
+    var middle = slider(controls, "barcodes in between", 0, 2000, 10, state.between, function (v) { state.between = Math.round(v); schedule(); });
+    middle.key = "between";
+    all.push(middle);
+    var svg = svgEl("svg", { viewBox: "0 0 640 300", role: "img", "aria-label": "A simulated rank curve, or the same curve on its side, and the histogram of its log totals" }, root);
     var readout = htmlEl("div", { "class": "scd-readout", "aria-live": "polite" }, root);
     var pending = false;
     function schedule() { if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; draw(); }); } }
@@ -426,42 +447,103 @@
     function draw() {
       all.forEach(function (s) { s.out.textContent = state[s.key].toLocaleString("en-GB"); });
       var groups = [
-        { kind: 0, values: lognormals(state.cells, state.cellSize, 0.6, 1), colour: C.blue, label: "cells" },
-        { kind: 1, values: lognormals(state.empty, state.emptySize, 0.5, 2), colour: C.orange, label: "empty droplets" },
-        { kind: 2, values: lognormals(30000, 2, 0.8, 3), colour: C.grey, label: "error barcodes" },
+        { values: lognormals(state.cells, state.cellSize, 0.6, 1), colour: C.blue, label: "cells" },
+        { values: lognormals(state.empty, state.emptySize, 0.5, 2), colour: C.orange, label: "empty droplets" },
+        { values: lognormals(30000, 2, 0.8, 3), colour: C.grey, label: "stray barcodes" },
+        // damaged cells, fragments, droplets with more soup: spread between the two populations
+        { values: logUniform(state.between, Math.min(2 * state.emptySize, state.cellSize), Math.max(state.cellSize / 2, state.emptySize), 4),
+          colour: C.vermillion, label: "in between" },
       ];
+      groups.forEach(function (grp) { grp.sorted = Float64Array.from(grp.values).sort(); });
       var total = groups.reduce(function (s, g) { return s + g.values.length; }, 0);
       var keys = new Float64Array(total), kinds = new Uint8Array(total), at = 0;
-      groups.forEach(function (grp) { for (var i = 0; i < grp.values.length; i++) { keys[at] = grp.values[i]; kinds[at] = grp.kind; at++; } });
-      // sort by count, decreasing, carrying the kind along
-      var order = new Uint32Array(total);
-      for (var i = 0; i < total; i++) order[i] = i;
-      order.sort(function (x, y) { return keys[y] - keys[x]; });
+      groups.forEach(function (grp, kind) { for (var i = 0; i < grp.values.length; i++) { keys[at] = grp.values[i]; kinds[at] = kind; at++; } });
+      var maxCount = 1;
+      for (var m = 0; m < total; m++) if (keys[m] > maxCount) maxCount = keys[m];
+      var shown = groups.filter(function (grp) { return grp.values.length; });
       clear(svg);
       var g = svgEl("g", {}, svg);
-      var maxCount = keys[order[0]];
+      var topEmpty = groups[1].sorted[groups[1].sorted.length - 1], lowCell = groups[0].sorted[0];
+      if (state.view === "rank") drawRank(g, keys, kinds, total, maxCount, groups, topEmpty, lowCell);
+      else drawSide(g, groups, total, maxCount, topEmpty, lowCell);
+      drawHistogram(g, keys, kinds, total, maxCount, groups);
+      shown.forEach(function (grp, i) {
+        svgEl("rect", { x: 330 - 110, y: 20 + i * 15, width: 9, height: 9, fill: grp.colour }, g);
+        svgEl("text", { x: 330 - 97, y: 28 + i * 15 }, g).textContent = grp.label;
+      });
+      if (state.view === "side") {
+        var y = 28 + shown.length * 15;
+        svgEl("line", { x1: 330 - 110, x2: 330 - 101, y1: y - 4, y2: y - 4, stroke: C.ink, "stroke-width": 1.6, "stroke-dasharray": "3 2" }, g);
+        svgEl("text", { x: 330 - 97, y: y }, g).textContent = "their sum, r(c)";
+      }
+      var ratio = state.cellSize / state.emptySize;
+      var text = "Cells hold <b>" + (ratio >= 10 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1)) + "×</b> the UMIs of an empty droplet (medians). ";
+      if (topEmpty < lowCell) {
+        var inGap = 0;
+        for (var k = 0; k < total; k++) if (keys[k] > topEmpty && keys[k] < lowCell) inGap++;
+        text += "The largest empty droplet holds <b>" + fmt(topEmpty) + "</b> UMIs and the smallest cell <b>" + fmt(lowCell) + "</b>: a gap of " +
+          Math.log10(lowCell / topEmpty).toFixed(2) + " decades. ";
+        text += inGap ? "<b>" + inGap.toLocaleString("en-GB") + "</b> barcodes lie in it, so the cliff leans across " +
+          Math.log10(1 + inGap / state.cells).toFixed(2) + " decades of rank."
+          : "No barcode lies in it, so the curve drops straight down at rank " + state.cells.toLocaleString("en-GB") + ".";
+      } else {
+        text += "The largest empty droplets hold more than the smallest cells: there is no gap, and the cliff becomes a bend.";
+      }
+      readout.innerHTML = text;
+    }
+
+    function drawRank(g, keys, kinds, total, maxCount, groups, topEmpty, lowCell) {
+      var order = new Uint32Array(total);
+      for (var i = 0; i < total; i++) order[i] = i;
+      order.sort(function (x, y) { return keys[y] - keys[x]; });  // by count, decreasing, carrying the kind along
       var sx = scale(1, total, 60, 330, true), sy = scale(1, maxCount * 1.2, 250, 14, true);
+      if (topEmpty < lowCell) svgEl("rect", { x: 60, y: sy(lowCell), width: 270, height: Math.max(0, sy(topEmpty) - sy(lowCell)), fill: "#eeeeee" }, g);
       drawAxes(g, sx, sy, "rank (log)", "UMIs (log)");
       var picks = {};
       for (var p = 0; p <= 1600; p++) picks[Math.min(total - 1, Math.round(Math.pow(10, (p / 1600) * Math.log10(total))) - 1)] = true;
       Object.keys(picks).forEach(function (key) {
-        var r = +key, i = order[r];
-        svgEl("circle", { cx: sx(r + 1), cy: sy(keys[i]), r: 1.6, fill: groups[kinds[i]].colour }, g);
+        var r = +key, j = order[r];
+        svgEl("circle", { cx: sx(r + 1), cy: sy(keys[j]), r: 1.6, fill: groups[kinds[j]].colour }, g);
       });
-      // the histogram of log10 totals, stacked
+    }
+
+    function drawSide(g, groups, total, maxCount, topEmpty, lowCell) {
+      var sx = scale(1, maxCount * 1.2, 60, 330, true), sy = scale(1, total * 1.3, 250, 14, true);
+      if (topEmpty < lowCell) svgEl("rect", { x: sx(topEmpty), y: 14, width: Math.max(0, sx(lowCell) - sx(topEmpty)), height: 236, fill: "#eeeeee" }, g);
+      drawAxes(g, sx, sy, "UMIs, c (log)", "barcodes with at least c (log)");
+      var grid = [];
+      for (var p = 0; p <= 240; p++) grid.push(Math.pow(10, (p / 240) * Math.log10(maxCount)));
+      svgEl("line", { x1: 60, x2: 330, y1: sy(state.cells), y2: sy(state.cells), stroke: C.blue, "stroke-dasharray": "2 3", "stroke-width": 1 }, g);
+      var sums = grid.map(function () { return 0; });
+      groups.forEach(function (grp) {
+        if (!grp.values.length) return;
+        var points = [];
+        grid.forEach(function (c, i) {
+          var n = atLeast(grp.sorted, c);
+          sums[i] += n;
+          if (n >= 1) points.push([sx(c), sy(n)]);
+        });
+        polyline(points, { stroke: grp.colour, "stroke-width": 1.6 }, g);
+      });
+      var line = [];
+      grid.forEach(function (c, i) { if (sums[i] >= 1) line.push([sx(c), sy(sums[i])]); });
+      polyline(line, { stroke: C.ink, "stroke-width": 1.6, "stroke-dasharray": "4 3" }, g);
+    }
+
+    function drawHistogram(g, keys, kinds, total, maxCount, groups) {
       var bins = 50, top = Math.log10(maxCount) + 0.05, counts = groups.map(function () { return new Float64Array(bins); });
       for (var j = 0; j < total; j++) {
         var b = Math.min(bins - 1, Math.floor((Math.log10(keys[j]) / top) * bins));
         counts[kinds[j]][b]++;
       }
-      var hmax = 1;
-      for (var bb = 0; bb < bins; bb++) hmax = Math.max(hmax, counts[0][bb] + counts[1][bb] + counts[2][bb]);
+      var stack = [2, 1, 3, 0], hmax = 1;
+      for (var bb = 0; bb < bins; bb++) hmax = Math.max(hmax, counts[0][bb] + counts[1][bb] + counts[2][bb] + counts[3][bb]);
       var hx = scale(0, top, 410, 620, false), hy = scale(1, hmax * 1.3, 250, 14, true);
       drawAxes(g, hx, hy, "UMIs (log10)", "barcodes (log)");
       var width = (hx(top) - hx(0)) / bins;
       for (var k = 0; k < bins; k++) {
         var base = 0;
-        [2, 1, 0].forEach(function (kind) {
+        stack.forEach(function (kind) {
           var v = counts[kind][k];
           if (!v) return;
           var y0 = hy(Math.max(1, base)), y1 = hy(base + v);
@@ -469,13 +551,6 @@
           base += v;
         });
       }
-      groups.forEach(function (grp, i) {
-        svgEl("rect", { x: 330 - 110, y: 20 + i * 15, width: 9, height: 9, fill: grp.colour }, g);
-        svgEl("text", { x: 330 - 97, y: 28 + i * 15 }, g).textContent = grp.label;
-      });
-      var ratio = state.cellSize / state.emptySize;
-      readout.innerHTML = "Cells hold <b>" + (ratio >= 10 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1)) + "×</b> the UMIs of an empty droplet (medians). " +
-        (ratio > 30 ? "The cliff is sharp and the two humps stand apart." : ratio > 8 ? "The cliff softens into a bend; the humps begin to touch." : "There is no cliff to find: the humps have merged.");
     }
 
     draw();
