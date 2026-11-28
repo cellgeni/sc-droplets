@@ -217,8 +217,8 @@ between, and the cliff leans.
 
 <div class="scd-widget" data-widget="toy"></div>
 
-PBMC 1k on its side behaves the same way. Split into 10x's cells and everything else, the sum holds
-near the 1,222 cells all the way from 1,000 UMIs down to 30:
+PBMC 1k on its side behaves the same way. Split into 10x's cells and everything else, the sum stays
+between 1,174 and 1,844 barcodes all the way from 1,000 UMIs down to 30, close to the 1,222 cells:
 
 ![PBMC 1k on its side: 10x's cells, everything else and their sum, above the histogram of the same totals]({{ '/assets/explained/rank-survival.png' | relative_url }})
 
