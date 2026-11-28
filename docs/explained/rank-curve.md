@@ -312,28 +312,6 @@ whose totals look like an empty droplet's. Features beyond the total, such as th
 share of those 41 damaged cells or the unspliced share of a nucleus
 ([DropletQC](../methods/dropletqc/empty-drops.md)), belong to the classifier family.
 
-## Four ways to draw it
-
-The same totals can be drawn in several ways, and each way shows something different.
-
-![PBMC 1k drawn four ways: linear, log-log, cumulative share against log rank, and the histogram of log totals]({{ '/assets/explained/rank-views.png' | relative_url }})
-
-- **Linear axes** show only the largest barcodes. The top 2,000 ranks fill the panel. Below a few
-  thousand UMIs everything sits on the axis, and the 233,000 other barcodes are a line at zero.
-- **Log-log axes** give each order of magnitude the same room, so cells, empty droplets and the
-  tail all show. A stretch where counts fall as a power of rank, $$c \propto r^{-a}$$, is straight,
-  with slope $$-a$$. The plateau has $$a$$ well below 1; the cliff has $$a$$ above 10.
-- **The cumulative share** $$v_i / v_{n-1}$$ is the fraction of all UMIs held by the top
-  $$i + 1$$ barcodes. It rises steeply through the cells (10x's 1,222 hold 90.7 % of PBMC 1k's
-  UMIs) and then flattens. Its slope is the count itself: $$v_i - v_{i-1} = c_i$$. So the curve
-  is concave, and where it stops rising is where the counts become small.
-- **The histogram of log totals** shows the populations as humps, with a valley between cells and
-  empty droplets.
-
-Every method in the knee family picks one of these drawings. On the
-[next page](knee/index.md), the same rule applied to different drawings lands on different
-barcodes.
-
 ## Whole cells against nuclei
 
 ![The rank curves of PBMC 1k and of mouse spinal cord nuclei side by side]({{ '/assets/explained/rank-nuclei.png' | relative_url }})
@@ -364,6 +342,92 @@ of the nuclei doublets.
 A rule that looks only at the shape of the curve now sees two bends, a gradual one and a sharp
 one, and nothing in the shape says which of them is the cells. Most of the differences between
 knee rules on the next pages appear on this sample.
+
+## Four ways to draw it
+
+The same totals can be drawn in several ways, and each shows something different. Each figure below
+draws the simulation, coloured by kind, beside PBMC 1k. Each subsection says what is plotted, what
+the drawing shows and hides, and which methods read it.
+
+### Linear axes
+
+Plot each total $$c_i$$ against its rank $$r = i + 1$$ on ordinary axes. This is the curve as it
+comes, and it shows very little:
+
+![Linear axes: the simulation and PBMC 1k, each with an inset of its top 2,000 ranks]({{ '/assets/explained/rank-view-linear.png' | relative_url }})
+
+The largest barcodes take all the height. On an axis that reaches PBMC 1k's 56,884 UMIs, an empty
+droplet's 13 is a hair above zero, and the barcodes after the cells lie along the axis. The cells
+take the first 1,222 of 234,600 ranks, a sliver at the left. To see anything you must crop, and
+then the picture depends on where you crop. The inset's top 2,000 ranks show the cells' own shape:
+a bend near rank 300, where, as the cell types showed, myeloid cells give way to lymphocytes.
+
+Who reads it: [Kneedle](knee/kneedle.md), which scales the counts and ranks of the barcodes with at
+least 1,000 UMIs to a unit square. It finds that bend (321 cells), far above the cliff.
+
+### Log-log axes
+
+Plot $$\log c_i$$ against $$\log r$$. Each factor of ten gets the same room on both axes, so a
+barcode with 1 UMI shows as clearly as one with 50,000, and rank 1 as clearly as rank 234,600:
+
+![Log-log axes: the simulation coloured by kind, and PBMC 1k with the fitted slope of its plateau, cliff and shoulder]({{ '/assets/explained/rank-view-loglog.png' | relative_url }})
+
+A straight stretch is a power law. If $$c \propto r^{-a}$$, then
+$$\log c = \text{constant} - a \log r$$, a line of slope $$-a$$. Read the slope as an elasticity:
+the percentage fall in count for a one per cent rise in rank. On PBMC 1k:
+
+- the plateau has $$a = 0.41$$ over ranks 10 to 1,000, so doubling the rank costs a quarter of
+  the count;
+- the cliff has $$a = 17$$ between 300 and 100 UMIs, where a 7 % step in rank divides the count
+  by three;
+- the shoulder has $$a = 0.34$$ over ranks 2,000 to 50,000.
+
+At the bottom the curve runs flat, in steps. These are ties: 115,238 barcodes share a total of
+1 UMI, so they share a height.
+
+Who reads it: [barcodeRanks](knee/barcoderanks.md) (curvature, a chord or the inflection),
+[dropEst](knee/dropest.md) (lagged slopes), [cellsweep](knee/cellsweep.md) (a second derivative)
+and [alevin](knee/alevin.md) (a tangent). Cell Ranger draws its barcode-rank plot this way.
+
+### The cumulative curve
+
+Add up the totals as you go down the ranks: $$v_i = c_0 + c_1 + \dots + c_i$$, the UMIs held by the
+top $$i + 1$$ barcodes. Plot the share $$v_i / v_{n-1}$$ against rank:
+
+![The cumulative share of UMIs against log rank: the simulation coloured by kind, and PBMC 1k with an inset against rank itself]({{ '/assets/explained/rank-view-cumulative.png' | relative_url }})
+
+Each step along the curve adds one barcode's total, $$v_i - v_{i-1} = c_i$$, so the slope of the
+cumulative curve is the count itself. It rises steeply while the counts are large and flattens when
+they become small. Because the counts only fall, it bends one way only: it is concave. 10x's cells
+hold 90.6 % of PBMC 1k's UMIs, and everything after them adds the last tenth.
+
+The figure draws it against log rank, where the cells' rise can be seen. Against rank itself (the
+inset), the whole rise happens within the first 1,222 of 234,600 ranks. The rules that read this
+curve use rank itself, over a window of the top barcodes, and the window decides where they land:
+that is where the [next page](knee/index.md) begins.
+
+Who reads it: Drop-seq's original analysis (Macosko et al. 2015) and, after it,
+[dropbead](knee/dropbead.md), [UMI-tools](knee/umitools.md), [alevin-fry](knee/alevinfry.md) and
+[zUMIs](knee/zumis.md).
+
+### The histogram of log totals
+
+Take $$u = \log_{10} t_b$$ for every barcode, cut the axis into bins and count the barcodes in
+each. A log scale on the counts lets the small humps show:
+
+![Histograms of log totals: the simulation stacked by kind, and PBMC 1k with 10x's cells in blue]({{ '/assets/explained/rank-view-density.png' | relative_url }})
+
+Each kind is a hump, and between cells and empty droplets lies a valley. At the left the bars
+stand apart: totals are whole numbers, so barcodes with 1, 2 or 3 UMIs sit at exactly 0, 0.30 and
+0.48, with nothing in between. The histogram is the slope of the sideways curve, $$-dr/du$$, from
+[above](#the-slope-is-the-histogram): the same information as the rank curve, differentiated.
+
+Who reads it: the density family, which looks for the valley
+([UMI-tools' density method](../methods/umitools/density.md),
+[alevin's correction](../methods/alevin/initial-whitelist.md),
+[Otsu's threshold](../methods/generic/otsu.md), [CellBender's priors](../methods/cellbender/prior.md),
+a [kernel-density valley](../methods/generic/kde-valley.md)); and the mixture family, which fits
+the humps as a sum of components ([Gaussian mixtures](../methods/generic/gmm.md)).
 
 ## Where each family looks
 

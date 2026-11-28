@@ -477,46 +477,6 @@ def fig_rank_survival(p: Sample) -> None:
     save(fig, "rank-survival")
 
 
-def fig_rank_views(p: Sample) -> None:
-    fig, axes = plt.subplots(1, 4, figsize=(15, 3.5))
-    r, c = p.ranks, p.c.astype(np.float64)
-    share = p.cum / p.cum[-1]
-    tenx = p.tenx_ranks - 1
-    shown = 2000
-    ax = axes[0]
-    ax.plot(r[:shown], c[:shown], color=GREY, lw=1.4)
-    ax.scatter(r[tenx], c[tenx], s=3, color=BLUE, linewidths=0)
-    ax.set_xlim(0, shown)
-    ax.set_title(f"linear: the top {shown:,} ranks")
-    ax.set_xlabel("rank")
-    ax.set_ylabel("UMIs")
-    ax = axes[1]
-    picks = thin(p.n)
-    ax.plot(r[picks], c[picks], color=GREY, lw=1.4)
-    ax.scatter(r[tenx], c[tenx], s=3, color=BLUE, linewidths=0)
-    rank_axes(ax, ylabel="")
-    ax.set_title("log-log: every barcode")
-    ax = axes[2]
-    ax.plot(r[picks], share[picks], color=GREY, lw=1.4)
-    ax.scatter(r[tenx], share[tenx], s=3, color=BLUE, linewidths=0)
-    ax.set_xscale("log")
-    ax.set_xlabel("rank (log)")
-    ax.set_ylabel("share of all UMIs")
-    ax.set_title("cumulative: UMIs held by the top r")
-    ax = axes[3]
-    logc = np.log10(c)
-    bins = np.linspace(0, logc.max() + 0.05, 70)
-    ax.hist(logc, bins=bins, color=GREY)
-    ax.hist(logc[tenx], bins=bins, color=BLUE)
-    ax.set_yscale("log")
-    ax.set_xlabel("UMIs (log10)")
-    ax.set_ylabel("barcodes")
-    ax.set_title("density: a histogram of log totals")
-    fig.tight_layout()
-    save(fig, "rank-views")
-    note("pbmc.share_held_by_tenx", round(float(share[p.tenx_ranks.size - 1]), 3))
-
-
 def sorted_toy() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The simulation as the rank curve sees it: ranks, totals in decreasing order, and kinds."""
     totals, truth = toy()
@@ -1736,7 +1696,6 @@ def main() -> None:
         fig_rank_components()
         fig_rank_anatomy(p)
         fig_rank_survival(p)
-        fig_rank_views(p)
         fig_rank_nuclei(p, q)
         fig_rank_types(p, q)
         fig_rank_view_linear(p)
