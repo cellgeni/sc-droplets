@@ -270,12 +270,6 @@ two dimensions each have a cause:
   $$\log_{10}(1 + k / N_{\text{cell}})$$ decades. In PBMC 1k the cliff runs from rank 1,174 to
   1,844, only 0.2 decades, so it looks almost vertical.
 
-In the widget, turn the curve on its side and move the sliders. Bring the two medians within a
-factor of ten of each other, and the gap closes: the cliff becomes a bend. Add barcodes in
-between, and the cliff leans.
-
-<div class="scd-widget" data-widget="toy"></div>
-
 PBMC 1k on its side behaves the same way. Split into 10x's cells and everything else, the sum stays
 between 1,174 and 1,844 barcodes all the way from 1,000 UMIs down to 30, close to the 1,222 cells:
 
@@ -487,6 +481,20 @@ Who reads it: the density family, which looks for the valley
 [Otsu's threshold](../methods/generic/otsu.md), [CellBender's priors](../methods/cellbender/prior.md),
 a [kernel-density valley](../methods/generic/kde-valley.md)); and the mixture family, which fits
 the humps as a sum of components ([Gaussian mixtures](../methods/generic/gmm.md)).
+
+### All four at once
+
+Here are the four drawings side by side, on a simulation you can change. Move a slider and watch
+the same change in every drawing:
+
+- Bring the two medians within a factor of ten of each other. On log-log axes the cliff becomes a
+  bend, the cumulative curve loses its corner, and the histogram's valley fills in.
+- Add empty droplets. The shoulder lengthens and the cells' share of the UMIs falls, while on
+  linear axes the cells only shrink further into the corner.
+- Try the nuclei-like preset: cells that hold only ten times as much as a droplet of soup, as in
+  the spinal cord sample.
+
+<div class="scd-widget" data-widget="views"></div>
 
 ## Where each family looks
 
