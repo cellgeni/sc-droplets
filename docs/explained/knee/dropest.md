@@ -50,7 +50,7 @@ smooths over 5 % of whatever barcodes it is given.
 **From every barcode with a count**, PBMC 1k has 234,600 barcodes, and the lag is 11,730 ranks,
 nine times the number of cells. A chord that starts among the cells spans the cliff and ten
 thousand barcodes of shoulder, and is not steep. The steepest chord of 11,730 ranks is in the
-error tail. It starts at rank 119,362, the last barcode with 2 UMIs, and falls to 1. Its middle,
+tail of stray barcodes. It starts at rank 119,362, the last barcode with 2 UMIs, and falls to 1. Its middle,
 the expected number, is rank 125,227.
 
 **From the barcodes with at least 20 UMIs** there are 2,761 barcodes, and the lag is 138. Now the
@@ -83,7 +83,7 @@ the cliff:
 ## Where it goes wrong
 
 - **On a whole raw matrix**, where the lag covers tens of thousands of ranks: 125,227 on PBMC 1k
-  and 181,638 on the nuclei. Both are features of the error tail. The
+  and 181,638 on the nuclei. Both are features of the tail of stray barcodes. The
   [comparison on public data](../../overview/comparison.md) finds the same on every sample.
 - **On a tightly filtered one**, where nothing below the cliff remains: 278 on PBMC 1k from 100
   UMIs up.

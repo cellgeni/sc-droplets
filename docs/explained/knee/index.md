@@ -377,9 +377,10 @@ answer:
   sharpest change of slope lies among the first few barcodes, so the cut falls at rank 2 on both
   samples.
 - **[dropEst](dropest.md)** smooths by taking slopes over a lag: 5 % of all barcodes. On a raw
-  matrix that is 11,730 ranks for PBMC 1k, nine times the number of cells. A slope over that many
-  ranks averages across the whole cliff and the shoulder below it, so the cliff no longer stands
-  out, and the estimate is 125,227.
+  matrix that is 11,730 ranks for PBMC 1k, nine times the number of cells. A chord that long
+  spreads the cliff's drop over ten thousand barcodes of shoulder and is not steep; the steepest
+  one is the stray barcodes' step from 2 UMIs to 1, deep in the tail, and the estimate is
+  125,227.
 
 A related point is the **inflection**: the steepest point of the cliff, where the log-log slope
 is least. It marks the middle of the cliff, not its top. barcodeRanks reports it beside its knee

@@ -73,7 +73,7 @@ The two samples behave in opposite ways:
   1,365 at 100,000. Any window from 5,000 barcodes up gives between 1,134 and 1,365 cells.
 - **The nuclei** never settle. Their bend is gradual, so every larger window lowers the mean a
   little and takes in more nuclei: 1,868 cells at 5,000, 4,506 at 15,000, 13,416 at 100,000.
-  Past about 300,000 the window takes in the error tail, the mean drops below the ambient
+  Past about 300,000 the window takes in the stray barcodes, the mean drops below the ambient
   plateau, and the answer jumps to the second cliff.
 
 Suppose a window holds $$K$$ cells averaging $$C$$ UMIs and $$N - K$$ empty droplets averaging

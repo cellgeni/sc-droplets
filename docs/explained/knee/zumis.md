@@ -81,7 +81,7 @@ The figure moves the floor:
   711 at 50, 594 at 100. Every floor above the ambient level leaves a window of cells, and their
   mean cuts them roughly in half.
 
-The rule works when the floor admits the empty droplets and rejects the error tail. It fails when
+The rule works when the floor admits the empty droplets and rejects the stray barcodes. It fails when
 the floor is above the empty droplets.
 
 ## Where it goes wrong

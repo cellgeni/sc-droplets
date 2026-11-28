@@ -59,7 +59,7 @@ On PBMC 1k, the passes run:
 | 5 | 3,267 | 1,089 |
 | 6 | 3,264 | 1,089 |
 
-The first mean is 43 UMIs. The error tail drags it down, so the first knee lands at the foot of
+The first mean is 43 UMIs. The stray barcodes drag it down, so the first knee lands at the foot of
 the cliff. From the second pass on, the window holds the cells and two to three times as many
 barcodes below them. Its mean jumps to 1,985 UMIs, then 2,753, and the cut climbs to the top of
 the cliff. The last window's mean is 2,846, and the last cell has 2,868 UMIs.

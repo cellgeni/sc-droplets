@@ -91,7 +91,7 @@ side a multiplier falls on depends on the curve: PBMC 1k has no bifurcation at a
 ## Where it goes wrong
 
 On the nuclei, alevin-fry's knee keeps 154,250 barcodes, with a cut at 128 UMIs. That is every
-barcode above the error tail: the nuclei and the whole ambient plateau. The
+barcode above the tail of stray barcodes: the nuclei and the whole ambient plateau. The
 [comparison on public data](../../overview/comparison.md) finds the same on this sample.
 
 The cause is not the multiplier alone. It is the multiplier together with the start: the first
