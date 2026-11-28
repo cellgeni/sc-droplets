@@ -1,11 +1,12 @@
 """The identities the Explained pages derive, checked against the methods' own code.
 
-The knee-geometry pages reduce several rules to simpler statements: a chord rule on the cumulative
-curve keeps the barcodes above a mean, a refit loop ends at a fixed point of a map, Kneedle's
-searched sensitivity picks the maximum followed by the longest fall. The pages teach from those
-statements, so they must stay true of the code. Each identity is recomputed here independently of
-the method and compared with it. docs/_scripts/explained.py checks the same on the two public
-matrices the pages draw.
+The rank-curve page reads the curve on its side, as the number of barcodes with at least each
+total, and its histogram as that number's fall. The knee-geometry pages reduce several rules to
+simpler statements: a chord rule on the cumulative curve keeps the barcodes above a mean, a refit
+loop ends at a fixed point of a map, Kneedle's searched sensitivity picks the maximum followed by
+the longest fall. The pages teach from those statements, so they must stay true of the code. Each
+identity is recomputed here independently of the method and compared with it.
+docs/_scripts/explained.py checks the same on the two public matrices the pages draw.
 """
 
 from __future__ import annotations
@@ -35,6 +36,40 @@ def _farthest(x: np.ndarray, y: np.ndarray) -> int:
     """The first point farthest from the chord between the ends: the largest triangle."""
     area = np.abs((x[-1] - x[0]) * (y - y[0]) - (y[-1] - y[0]) * (x - x[0]))
     return int(np.argmax(area))
+
+
+def test_the_rank_curve_on_its_side_counts_the_barcodes_at_or_above_each_total(sim, totals, counts):
+    """r(c), the number of barcodes with at least c UMIs, read off the curve as the knee rules sort
+    it, is the rank of the last barcode with at least c, and the sum of each kind's own count: the
+    identity the rank-curve page reads the cliff from."""
+    truth = sim.obs["truth"].to_numpy()
+    at = np.unique(np.concatenate([counts, counts + 1]))  # every total, and just above each
+    r = np.searchsorted(-counts, -at.astype(np.float64), side="right")
+    assert np.array_equal(r, [np.sum(totals >= c) for c in at])
+    by_kind = [sum(np.sum(totals[truth == kind] >= c) for kind in ("cell", "empty", "low")) for c in at]
+    assert np.array_equal(r, by_kind)
+    for c, rank in zip(at, r):
+        assert rank == 0 or counts[rank - 1] >= c  # the barcode at that rank has at least c
+        assert rank == counts.size or counts[rank] < c  # and the next one has less
+
+
+def test_the_density_plot_is_the_fall_of_the_rank_curve_on_its_side(sim, totals):
+    """Each bar of the package's histogram of log totals holds the barcodes the sideways curve
+    loses across it, r(10^e_j) - r(10^e_j+1): the histogram is the curve's slope, turned over."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import StepPatch
+
+    ax = scd.pl.density(sim, calls=[], legend=False)
+    heights, edges, _ = next(p for p in ax.patches if isinstance(p, StepPatch)).get_data()
+    plt.close(ax.figure)
+    u = np.log10(totals[totals >= 1])
+    r = np.array([np.sum(u >= e) for e in edges])  # the curve on its side at each edge
+    falls = r[:-1] - r[1:]
+    falls[-1] = r[-2]  # the last bin is closed: it keeps the largest totals
+    assert np.array_equal(heights, falls)
 
 
 def test_the_farthest_point_from_a_chord_ignores_the_scale_of_either_axis():
