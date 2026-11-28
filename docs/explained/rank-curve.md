@@ -107,6 +107,21 @@ doublets. Empty droplets are not a fault of the method: they are the price of ra
 
 ### Why an empty droplet is not empty
 
+<div class="scd-panels">
+<figure>
+<img src="{{ '/assets/explained/schematic/soup-liquid.svg' | relative_url }}" alt="A suspension with cells and soup spread evenly through it, and two droplet-sized scoops of it, one with a cell">
+<figcaption><b>The liquid.</b> The soup spreads through the whole suspension, so every droplet-sized scoop of it holds about the same amount, with a cell or without one.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/soup-droplets.svg' | relative_url }}" alt="The two scoops as droplets: a bead with soup, and a bead with a cell and the same soup">
+<figcaption><b>Two droplets.</b> Each keeps its scoop. The empty droplet holds the soup and nothing else; the cell's droplet holds the cell and the same soup.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/soup-counts.svg' | relative_url }}" alt="Two bars: the empty droplet's barcode counts a short run of soup, the cell's barcode the same run plus a long run of its own RNA">
+<figcaption><b>Two counts.</b> The soup gives each barcode tens of molecules. The cell adds thousands of its own on top.</figcaption>
+</figure>
+</div>
+
 The liquid around the cells is not clean. Cells that die or break during dissociation release
 their RNA, and it floats free: the soup, also called ambient RNA. A droplet encloses its share of
 that liquid whether or not it catches a cell, and the bead's primers copy those molecules exactly
@@ -129,11 +144,26 @@ cell some of its neighbours'.
 The raw matrix lists every barcode on 10x's list, carried by a droplet or not: 6,794,880 rows for
 PBMC 1k, of which 234,600 hold at least one UMI. Of those, 115,238 hold exactly one UMI and 13,842
 hold two. That is more barcodes than there were droplets, so most of them cannot be droplets.
-They are barcodes that a molecule reached by accident. The CellBender authors suggest errors that
-turn one valid barcode into another, and impure barcode oligos on the beads; where libraries share
-a flow cell, reads also hop from one library into another (Griffiths et al. 2018; Farouni et al.
-2020). Each accident is rare and brings a molecule or two, but a run has millions of molecules to
-go astray. These pages call them **stray barcodes**. They hold only 1.4 % of PBMC 1k's UMIs but
+They are barcodes that a molecule reached by accident, and three accidents are suspected:
+
+<div class="scd-panels">
+<figure>
+<img src="{{ '/assets/explained/schematic/stray-misread.svg' | relative_url }}" alt="A barcode of six blocks with one block changed, which makes it a different valid barcode that now holds the molecule">
+<figcaption><b>A misread barcode.</b> An error in sequencing or in making the bead changes one base, and the barcode becomes another valid one that no droplet carried. That barcode now holds the molecule.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/stray-primer.svg' | relative_url }}" alt="A bead whose primers carry its barcode, all but one, which carries another barcode and has caught a molecule">
+<figcaption><b>A stray primer.</b> Making beads is not perfect: a few of a bead's primers carry another barcode. One that happens to be valid tags its molecule under a barcode of its own.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/stray-hop.svg' | relative_url }}" alt="Two libraries' reads on one flow cell; one read hops from the right-hand library into the left-hand one, bringing a barcode the left-hand library never had">
+<figcaption><b>A hop between libraries.</b> Libraries sequenced on one flow cell swap a small share of their reads. A read that hops in brings a barcode that this library never had.</figcaption>
+</figure>
+</div>
+
+The CellBender authors suggest the first two; Griffiths et al. (2018) and Farouni et al. (2020)
+measured the third. Each accident is rare and brings a molecule or two, but a run has millions of
+molecules to go astray. These pages call them **stray barcodes**. They hold only 1.4 % of PBMC 1k's UMIs but
 are more than half of its barcodes, and the spinal cord nuclei have 963,787 of them.
 
 ## Three kinds of barcode
