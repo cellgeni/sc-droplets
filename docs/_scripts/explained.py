@@ -80,6 +80,8 @@ class Sample:
     totals: np.ndarray  # per barcode, in matrix order (UMIs)
     c: np.ndarray  # totals above 0, decreasing, ties in matrix order (int64)
     tenx_ranks: np.ndarray  # 1-based ranks of 10x's cells in `c`
+    rank_of: np.ndarray  # per barcode, in matrix order: its 1-based rank in `c` (0 without a count)
+    tenx: np.ndarray  # per barcode, in matrix order: called by 10x
     calls: Dict[str, object] = field(default_factory=dict)
 
     @property
@@ -114,7 +116,7 @@ def load(key: str) -> Sample:
     rank_of = np.full(totals.size, 0, dtype=np.int64)
     rank_of[index[order]] = np.arange(1, order.size + 1)
     tenx = adata.obs_names.isin(filtered_barcodes(name))
-    sample = Sample(key, label, adata, totals, counts[order].astype(np.int64), np.sort(rank_of[tenx]))
+    sample = Sample(key, label, adata, totals, counts[order].astype(np.int64), np.sort(rank_of[tenx]), rank_of, tenx)
     note(f"{key}.barcodes_with_a_count", sample.n)
     note(f"{key}.barcodes", int(totals.size))
     note(f"{key}.tenx_cells", int(tenx.sum()))
@@ -535,6 +537,193 @@ def fig_rank_nuclei(p: Sample, q: Sample) -> None:
     for s in (p, q):
         note(f"{s.key}.median_cell", int(np.median(s.c[s.tenx_ranks - 1])))
         note(f"{s.key}.ambient_median_rank_2x_to_10x", int(np.median(s.c[2 * s.tenx_ranks.size: 10 * s.tenx_ranks.size])))
+
+
+#: Marker genes for a rough label of 10x's cells: enough to show where each type sits on the
+#: curve, not an annotation of the samples.
+MARKERS = {
+    "pbmc": {
+        "monocytes": ("LYZ", "S100A8", "S100A9", "CD14", "FCN1"),
+        "dendritic cells": ("FCER1A", "CLEC10A"),
+        "T cells": ("CD3D", "CD3E", "IL7R", "TRAC"),
+        "B cells": ("MS4A1", "CD79A", "CD79B"),
+        "NK cells": ("NKG7", "GNLY", "KLRD1"),
+        "platelets": ("PPBP", "PF4"),
+    },
+    "nuclei": {
+        "neurons": ("Snap25", "Rbfox3", "Syt1", "Meg3"),
+        "oligodendrocytes": ("Mbp", "Plp1", "Mobp", "St18"),
+        "OPCs": ("Pdgfra", "Cspg4"),
+        "astrocytes": ("Gja1", "Aqp4", "Slc1a2"),
+        "microglia": ("Cx3cr1", "P2ry12", "Csf1r"),
+        "endothelial cells": ("Cldn5", "Flt1"),
+    },
+}
+#: The cell-type figure's groups, from the most RNA per cell to the least. Their colours are never
+#: the soup's orange or the stray barcodes' grey.
+GROUPS = {
+    "pbmc": {"myeloid": ("monocytes", "dendritic cells"), "lymphoid": ("T cells", "B cells", "NK cells"),
+             "platelets": ("platelets",)},
+    "nuclei": {"neurons": ("neurons",), "glia": ("oligodendrocytes", "OPCs", "astrocytes", "microglia"),
+               "vascular": ("endothelial cells",)},
+}
+GROUP_COLOURS = {"myeloid": BLUE, "lymphoid": SKY, "platelets": PURPLE, "neurons": BLUE, "glia": PURPLE,
+                 "vascular": GREEN}
+#: The rules whose kept barcodes the cell-type figure marks.
+TYPE_RULES = {"pbmc": (("Kneedle", "kneedle"),), "nuclei": (("UMI-tools", "umitools-distance"), ("dropbead", "dropseq-dropbead"))}
+
+
+def cell_types(s: Sample) -> np.ndarray:
+    """A rough type for each of 10x's cells, in matrix order ("" where 10x called no cell): the type
+    whose marker genes take the largest share of the cell's UMIs, relative to their average share
+    over 10x's cells; "unassigned" when the cell shows none of the markers."""
+    names = np.asarray(s.adata.var_names).astype(str)
+    counts = s.adata.X[s.tenx].tocsr()
+    totals = s.totals[s.tenx].astype(np.float64)
+    types = list(MARKERS[s.key])
+    enrichment = []
+    for kind in types:
+        genes = MARKERS[s.key][kind]
+        missing = sorted(set(genes) - set(names))
+        assert not missing, (s.key, kind, "markers not in the matrix", missing)
+        share = np.asarray(counts[:, np.flatnonzero(np.isin(names, genes))].sum(axis=1)).ravel() / totals
+        enrichment.append(share / share.mean())
+    enrichment = np.vstack(enrichment)
+    label = np.array(types, dtype=object)[enrichment.argmax(axis=0)]
+    label[enrichment.max(axis=0) == 0] = "unassigned"
+    out = np.full(s.totals.size, "", dtype=object)
+    out[s.tenx] = label
+    return out
+
+
+def type_groups(s: Sample, types: np.ndarray) -> np.ndarray:
+    group_of = {kind: group for group, kinds in GROUPS[s.key].items() for kind in kinds}
+    return np.array([group_of.get(kind, kind) for kind in types], dtype=object)
+
+
+def make_up(groups: np.ndarray, chosen: np.ndarray) -> Dict[str, int]:
+    """How many of the chosen barcodes fall in each group ("not called by 10x" for the rest)."""
+    names, counts = np.unique(np.where(groups[chosen] == "", "not called by 10x", groups[chosen]), return_counts=True)
+    return {str(name): int(n) for name, n in sorted(zip(names, counts), key=lambda item: -item[1])}
+
+
+def composition_bins(last: int, smallest: int = 15) -> List[Tuple[int, int]]:
+    """Ranks 1 .. last cut into bins of equal width in log rank, merged until each holds at least
+    `smallest` ranks: [lo, hi) pairs."""
+    edges = np.unique(np.round(np.logspace(0, math.log10(last + 1), 40)).astype(np.int64))
+    bins, lo = [], int(edges[0])
+    for hi in edges[1:]:
+        if hi - lo >= smallest or hi == edges[-1]:
+            bins.append((lo, int(hi)))
+            lo = int(hi)
+    return bins
+
+
+NO_MARKER, NOT_CALLED = "no marker gene", "not called by 10x"
+STRIP_COLOURS = {NO_MARKER: "#4d4d4d", NOT_CALLED: "#e3e3e3"}
+
+
+def fig_rank_types(p: Sample, q: Sample) -> None:
+    """Where each cell type sits on the curve, and what the knee rules keep: a count cut is a
+    cell-type filter."""
+    fig = plt.figure(figsize=(11.5, 9.4))
+    grid = fig.add_gridspec(5, 2, height_ratios=[3, 1, 0.75, 3, 1], width_ratios=[1.2, 1], hspace=0.12, wspace=0.22)
+    for row, s in zip((0, 3), (p, q)):
+        types = cell_types(s)
+        groups = type_groups(s, types)
+        for kind in MARKERS[s.key]:
+            at = types == kind
+            note(f"{s.key}.type.{kind}", {"n": int(at.sum()), "median": int(np.median(s.totals[at])),
+                                          "median_rank": int(np.median(s.rank_of[at])),
+                                          "tenth_percentile": int(np.percentile(s.totals[at], 10))})
+        bare = types == "unassigned"
+        if bare.any():
+            counts = s.adata.X[bare].tocsr()
+            mito = np.array([str(g).upper().startswith("MT-") for g in s.adata.var_names])
+            fraction = np.asarray(counts[:, mito].sum(axis=1)).ravel() / s.totals[bare]
+            note(f"{s.key}.no_marker", {"n": int(bare.sum()), "ranks": [int(s.rank_of[bare].min()), int(s.rank_of[bare].max())],
+                                        "median_mitochondrial_share": round(float(np.median(fraction)), 3)})
+        medians = {}
+        for group in GROUPS[s.key]:
+            at = groups == group
+            medians[group] = float(np.median(s.totals[at]))
+            note(f"{s.key}.group.{group}", {"n": int(at.sum()), "median": int(medians[group]),
+                                            "tenth_percentile": int(np.percentile(s.totals[at], 10))})
+        top = 300 if s.key == "pbmc" else 3000
+        top_make_up = make_up(groups, (s.rank_of >= 1) & (s.rank_of <= top))
+        note(f"{s.key}.top_{top}_by_group", top_make_up)
+        ax = fig.add_subplot(grid[row, 0])
+        strip = fig.add_subplot(grid[row + 1, 0], sharex=ax)
+        draw_curve(ax, s, colour=GREY, lw=1.6)
+        rank_axes(ax, xlabel="")
+        plt.setp(ax.get_xticklabels(), visible=False)
+        last = int(s.tenx_ranks.max())
+        for axis in (ax, strip):
+            axis.axvline(last, color="k", lw=0.8, ls=":")
+        ax.text(last * 1.12, 0.97, "10x's\nlast cell", transform=ax.get_xaxis_transform(), fontsize=8, va="top")
+        for i, (name, spec) in enumerate(TYPE_RULES[s.key]):
+            kept = np.asarray(s.call(spec).is_cell, dtype=bool)
+            assert kept.size == s.totals.size
+            n = int(kept.sum())
+            for axis in (ax, strip):
+                axis.axvline(n, color=VERMILLION, lw=1, ls="--")
+            left = len(TYPE_RULES[s.key]) > 1 and i == 0  # two lines close together: label one on each side
+            ax.text(n / 1.1 if left else n * 1.1, 0.13 - 0.09 * i, f"{name}: {n:,}", transform=ax.get_xaxis_transform(),
+                    color=VERMILLION, fontsize=8, ha="right" if left else "left")
+            kept_make_up = make_up(groups, kept)
+            note(f"{s.key}.kept_by_group.{spec}", kept_make_up)
+            if s.key == "pbmc":
+                assert kept_make_up.get("myeloid", 0) >= 0.6 * n, (spec, kept_make_up)
+            else:
+                assert kept_make_up.get("neurons", 0) > 0.5 * n, (spec, kept_make_up)
+        ax.set_title(f"{s.label}: where 10x's cells sit, by rough type")
+        # the strip: what each stretch of ranks holds
+        order = list(GROUPS[s.key]) + [NO_MARKER, NOT_CALLED]
+        colours = {**GROUP_COLOURS, **STRIP_COLOURS}
+        category = np.where(groups == "", NOT_CALLED, np.where(groups == "unassigned", NO_MARKER, groups))
+        for lo, hi in composition_bins(last):
+            inside = category[(s.rank_of >= lo) & (s.rank_of < hi)]
+            bottom = 0.0
+            for name in order:
+                share = float(np.mean(inside == name))
+                if share:
+                    strip.bar(lo, share, width=hi - lo, bottom=bottom, align="edge", color=colours[name], linewidth=0)
+                    bottom += share
+        strip.set_ylim(0, 1)
+        strip.set_yticks([0, 1], ["0", "all"])
+        strip.set_ylabel("make-up", fontsize=9)
+        strip.set_xlabel("rank (log)")
+        handles = [plt.Rectangle((0, 0), 1, 1, color=colours[name]) for name in order]
+        ax.legend(handles, [name if name in (NO_MARKER, NOT_CALLED) else f"{name} ({np.sum(groups == name):,})" for name in order],
+                  loc="lower left", fontsize=8.5)
+        hist = fig.add_subplot(grid[row: row + 2, 1])
+        floor = DROPLET_FLOOR[s.key]
+        soup = s.totals[~s.tenx & (s.totals >= floor)]
+        bins = np.arange(math.log10(floor), math.log10(s.c[0]) + 0.06, 0.05)
+        heights, _, _ = hist.hist(np.log10(soup), bins=bins, color=ORANGE, alpha=0.45,
+                                  label=f"not called by 10x ({soup.size:,})")
+        for group in GROUPS[s.key]:
+            hist.hist(np.log10(s.totals[groups == group]), bins=bins, histtype="step", lw=1.6, color=GROUP_COLOURS[group],
+                      label=group)
+        top_soup = float(np.percentile(soup, 99))
+        hist.axvline(math.log10(top_soup), color=ORANGE, lw=1, ls="--")
+        hist.text(math.log10(top_soup) - 0.04, 0.97, f"99 % of these\nhold under {top_soup:,.0f}",
+                  transform=hist.get_xaxis_transform(), fontsize=8, va="top", ha="right", color="#8a5a00")
+        hist.set_yscale("log")
+        hist.set_ylim(0.7, heights.max() * 60)
+        hist.set_xlabel("UMIs (log10)")
+        hist.set_ylabel("barcodes per bin (log)")
+        hist.set_title(f"the same totals as histograms (at least {floor} UMIs)")
+        hist.legend(loc="upper right", fontsize=8.5)
+        note(f"{s.key}.soup_99th_percentile", round(top_soup, 1))
+        # the statements the page makes about the types
+        if s.key == "pbmc":
+            assert top_make_up.get("myeloid", 0) >= 0.6 * top, top_make_up
+            assert medians["platelets"] < medians["lymphoid"] / 3, medians
+        else:
+            assert top_make_up.get("neurons", 0) >= 0.85 * top, top_make_up
+            assert medians["glia"] < medians["neurons"] / 3, medians
+    save(fig, "rank-types")
 
 
 # ---------------------------------------------------------------------------
@@ -1393,6 +1582,7 @@ def main() -> None:
         fig_rank_survival(p)
         fig_rank_views(p)
         fig_rank_nuclei(p, q)
+        fig_rank_types(p, q)
     if "knee" in pages:
         fig_knee_views(p, q)
         fig_knee_parallel()
