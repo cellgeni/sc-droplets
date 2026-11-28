@@ -134,12 +134,16 @@ barcode-rank curve. Some notation, used from here on:
 - the $$n$$ barcodes with at least one UMI, sorted, have totals $$c_0 \ge c_1 \ge \dots \ge c_{n-1}$$;
 - the barcode at index $$i$$ has rank $$r = i + 1$$.
 
-On log-log axes, which give each factor of ten the same room ([Four ways to draw
-it](#four-ways-to-draw-it) compares the drawings), PBMC 1k looks like this:
+Here is the curve twice, on log-log axes, which give each factor of ten the same room ([Four ways
+to draw it](#four-ways-to-draw-it) compares the drawings). On the left is a simulation, where every
+barcode's kind is known: the package's simulator (`scd.simulate_droplets`) draws 1,500 cells around
+3,000 UMIs, 8,000 empty droplets around 15 and 30,000 stray barcodes around 2. On the right is
+PBMC 1k, where only 10x's calls are known:
 
-![The rank curve of PBMC 1k on log-log axes, with the plateau, the cliff, the shoulder and the tail labelled]({{ '/assets/explained/rank-anatomy.png' | relative_url }})
+![The rank curve on log-log axes, simulated and coloured by kind beside PBMC 1k, each with the plateau, the cliff, the shoulder and the tail labelled]({{ '/assets/explained/rank-anatomy.png' | relative_url }})
 
-The blue points are the 1,222 barcodes 10x called cells. Each kind of barcode owns a stretch:
+In PBMC 1k the blue points are the 1,222 barcodes 10x called cells. Each kind of barcode owns a
+stretch:
 
 - **Cells: the plateau.** A cell's droplet holds thousands of molecules, here a median of 6,628
   UMIs. Cells differ in type, in size and in how well their RNA was captured, by factors rather
@@ -180,8 +184,7 @@ least $$c$$ UMIs: the kind's survival function, as statistics calls the chance o
 value. (It is written with "at least" rather than the usual "more than", so that $$r(c)$$ counts
 a barcode with exactly $$c$$.)
 
-A simulation shows each term. The package's simulator (`scd.simulate_droplets`) draws 1,500 cells
-around 3,000 UMIs, 8,000 empty droplets around 15 and 30,000 stray barcodes around 2:
+The simulation from [Three kinds of barcode](#three-kinds-of-barcode) shows each term:
 
 ![On the left, each kind's count of barcodes at or above c and their sum, drawn against c; on the right, the same simulation as a rank curve, with the gap between the kinds shaded in both]({{ '/assets/explained/rank-components.png' | relative_url }})
 

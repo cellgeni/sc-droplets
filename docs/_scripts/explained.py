@@ -421,19 +421,33 @@ def fig_rank_components() -> None:
 
 
 def fig_rank_anatomy(p: Sample) -> None:
-    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    """The four parts of the curve, on the simulation, where each barcode's kind is known, beside
+    PBMC 1k, where only 10x's calls are."""
+    r, c, kinds = sorted_toy()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+    arrow = {"arrowstyle": "->", "color": "k"}
+    ax = axes[0]
+    scatter_kinds(ax, r, c, kinds, thin(c.size))
+    rank_axes(ax)
+    cells = int(np.sum(kinds == "cell"))
+    ax.annotate("cells: a plateau", (40, c[39]), (3, 300), arrowprops=arrow, fontsize=9)
+    ax.annotate("the cliff", (cells, 200), (25, 25), arrowprops=arrow, fontsize=9)
+    ax.annotate("empty droplets:\na shoulder", (4000, c[3999]), (2500, 350), arrowprops=arrow, fontsize=9)
+    ax.annotate("stray barcodes:\nthe tail", (3e4, c[29999]), (150, 2.5), arrowprops=arrow, fontsize=9)
+    ax.set_title("simulated, coloured by kind")
+    ax.legend(markerscale=5, loc="upper right", fontsize=8)
+    ax = axes[1]
     draw_curve(ax, p)
     draw_tenx(ax, p)
     rank_axes(ax)
     last = int(p.tenx_ranks.max())
-    ax.annotate("cells: a plateau", (40, p.c[39]), (3, 3e2), arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.annotate("cells: a plateau", (40, p.c[39]), (3, 3e2), arrowprops=arrow, fontsize=9)
     knee = int(np.sum(p.c >= 1000))
-    ax.annotate("the cliff", (knee, 1000), (5e3, 3e3), arrowprops={"arrowstyle": "->", "color": "k"})
-    ax.annotate("empty droplets: a shoulder", (2e4, p.c[19999]), (3e4, 1.2e2),
-                arrowprops={"arrowstyle": "->", "color": "k"})
-    ax.annotate("stray barcodes: the tail", (1.5e5, 1.2), (5e2, 1.5), arrowprops={"arrowstyle": "->", "color": "k"})
+    ax.annotate("the cliff", (knee, 1000), (5e3, 3e3), arrowprops=arrow, fontsize=9)
+    ax.annotate("empty droplets:\na shoulder", (2e4, p.c[19999]), (3e4, 1.2e2), arrowprops=arrow, fontsize=9)
+    ax.annotate("stray barcodes:\nthe tail", (1.5e5, 1.2), (3e2, 1.5), arrowprops=arrow, fontsize=9)
     ax.set_title(f"{p.label}: {p.n:,} barcodes with a count")
-    ax.legend(loc="upper right", markerscale=4)
+    ax.legend(loc="upper right", markerscale=4, fontsize=8)
     fig.tight_layout()
     save(fig, "rank-anatomy")
     note("pbmc.tenx_last_rank", last)
