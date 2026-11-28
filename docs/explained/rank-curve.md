@@ -434,14 +434,20 @@ the humps as a sum of components ([Gaussian mixtures](../methods/generic/gmm.md)
 | Family | What it reads |
 |---|---|
 | Rank and threshold | one point of the curve: a rank, or a count scaled from the top |
-| [Knee geometry](knee/index.md) | the shape of the curve: where it bends |
-| Density | its derivative: a valley in the histogram of log totals |
-| Mixture | the derivative again, modelled as a sum of components |
+| [Knee geometry](knee/index.md) | the shape of $$r$$: where the curve bends |
+| Density | its slope, $$-dr/du$$: the valley between the humps |
+| Mixture | the same slope, fitted as a sum of components $$N_k f_k$$ |
 | Test against ambient | not the curve but each droplet's content; the curve only chooses which droplets are surely empty |
-| Classifier | features beyond the total: genes detected, the mitochondrial or unspliced fraction |
+| Classifier | features beyond the total: genes detected, the mitochondrial or unspliced share |
 
 ## Further reading
 
+- Zheng et al. 2017, Massively parallel digital transcriptional profiling of single cells,
+  *Nat Commun* 8:14049, [doi:10.1038/ncomms14049](https://doi.org/10.1038/ncomms14049). The
+  Chromium system: beads loaded better than Poisson allows, cells loaded by Poisson.
+- 10x Genomics,
+  [Chromium Next GEM Single Cell 3′ Reagent Kits v3.1 user guide](https://cdn.10xgenomics.com/image/upload/v1660261285/support-documents/CG000204_ChromiumNextGEMSingleCell3_v3.1_Rev_D.pdf)
+  (CG000204): the multiplet rate for each number of cells recovered.
 - Macosko et al. 2015, Highly parallel genome-wide expression profiling of individual cells using
   nanoliter droplets, *Cell* 161:1202–1214,
   [doi:10.1016/j.cell.2015.05.002](https://doi.org/10.1016/j.cell.2015.05.002). Drop-seq, and
@@ -449,11 +455,36 @@ the humps as a sum of components ([Gaussian mixtures](../methods/generic/gmm.md)
 - Lun et al. 2019, EmptyDrops: distinguishing cells from empty droplets in droplet-based
   single-cell RNA sequencing data, *Genome Biol* 20:63,
   [doi:10.1186/s13059-019-1662-y](https://doi.org/10.1186/s13059-019-1662-y). The barcode-rank
-  plot, and why the ambient RNA is information.
+  plot, why the soup is information, and platelets that a cut on the total missed.
 - Young & Behjati 2020, SoupX removes ambient RNA contamination from droplet-based single-cell RNA
   sequencing data, *GigaScience* 9:giaa151,
   [doi:10.1093/gigascience/giaa151](https://doi.org/10.1093/gigascience/giaa151). Where the
-  ambient RNA comes from, and how much of each cell it makes up.
+  soup comes from, and how to remove it from the cells.
+- Janssen et al. 2023, The effect of background noise and its removal on the analysis of
+  single-cell expression data, *Genome Biol* 24:140,
+  [doi:10.1186/s13059-023-02978-x](https://doi.org/10.1186/s13059-023-02978-x). How much of each
+  cell is background, in cells and in nuclei, and how much of that is soup.
+- Fleming et al. 2023, Unsupervised removal of systematic background noise from droplet-based
+  single-cell experiments using CellBender, *Nat Methods* 20:1323–1335,
+  [doi:10.1038/s41592-023-01943-7](https://doi.org/10.1038/s41592-023-01943-7). The soup and
+  chimeras in one model; its [preprint](https://doi.org/10.1101/791699) discusses the tail of
+  one- and two-UMI barcodes.
+- Dixit 2016, Correcting chimeric crosstalk in single cell RNA-seq experiments, bioRxiv,
+  [doi:10.1101/093237](https://doi.org/10.1101/093237). How often amplification moves a molecule
+  to another barcode.
+- Griffiths et al. 2018, Detection and removal of barcode swapping in single-cell RNA-seq data,
+  *Nat Commun* 9:2667, [doi:10.1038/s41467-018-05083-x](https://doi.org/10.1038/s41467-018-05083-x);
+  and Farouni et al. 2020, Model-based analysis of sample index hopping reveals its widespread
+  artifacts in multiplexed single-cell RNA-sequencing, *Nat Commun* 11:2704,
+  [doi:10.1038/s41467-020-16522-z](https://doi.org/10.1038/s41467-020-16522-z). Reads that hop
+  between libraries on a shared flow cell.
+- Caglayan et al. 2022, Neuronal ambient RNA contamination causes misinterpreted and masked cell
+  types in brain single-nuclei datasets, *Neuron* 110:4043–4056,
+  [doi:10.1016/j.neuron.2022.09.010](https://doi.org/10.1016/j.neuron.2022.09.010).
+- 10x Genomics,
+  [Cell Ranger's cell-calling algorithm](https://www.10xgenomics.com/support/software/cell-ranger/latest/algorithms-overview/cr-gex-algorithm)
+  and its
+  [neutrophil tutorial](https://www.10xgenomics.com/support/software/cell-ranger/latest/tutorials/cr-tutorial-neutrophils).
 - [Visualising calls](../guides/visualising.md): the package's own knee and density plots.
 
 <script src="{{ '/assets/explained/widgets.js' | relative_url }}" defer></script>

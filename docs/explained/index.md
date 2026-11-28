@@ -48,6 +48,9 @@ the same matrices.
 | $$t_b$$ | the total of barcode $$b$$: UMIs, unless a page says reads |
 | $$c_0 \ge c_1 \ge \dots \ge c_{n-1}$$ | the totals above 0, sorted; the barcode at index $$i$$ has rank $$r = i + 1$$ |
 | $$v_i = c_0 + \dots + c_i$$ | the cumulative count of the top $$i + 1$$ barcodes |
+| $$r(c)$$ | the number of barcodes with at least $$c$$ UMIs: the rank curve on its side |
+| $$N_k$$, $$S_k(c)$$ | the number of barcodes of kind $$k$$, and the share of them with at least $$c$$ UMIs |
+| $$u = \log_{10} c$$ | a total on the log scale: the axis of the histogram of log totals |
 | $$\log$$ | base 10 in the figures; the base never changes where a knee falls |
 
 ## The data behind the figures
@@ -60,6 +63,8 @@ Every figure and number comes from two of 10x's raw matrices:
   which 10x called 15,257.
 
 The first has a knee anyone can see. The second does not, and that is where the rules part.
+[The barcode-rank curve](rank-curve.md) also labels 10x's cells by type with marker genes: a rough
+label, meant only to show where each type sits on the curve.
 
 `docs/_scripts/explained.py` draws the figures with the methods' own code. The identities the
 pages derive are checked against that code twice: by `tests/test_explained.py` on simulated
