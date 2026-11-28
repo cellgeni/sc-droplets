@@ -18,6 +18,30 @@ the curve.
 1. TOC
 {:toc}
 
+## What is a bend? Three answers
+
+Anyone can point to the bend in a curve; an algorithm has to say what a bend is. The tools in this
+family give three answers:
+
+<div class="scd-panels">
+<figure>
+<img src="{{ '/assets/explained/schematic/bend-chord.svg' | relative_url }}" alt="A curve, the dashed chord joining its ends, and the point of the curve farthest from the chord">
+<figcaption><b>Farthest from the chord.</b> Join the curve's ends with a straight line; the bend is the point that strays furthest from it. dropbead, UMI-tools, alevin-fry, zUMIs, Kneedle and barcodeRanks 1.28 measure this.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/bend-curvature.svg' | relative_url }}" alt="A curve with a corner, a small circle hugging it at the corner and a much larger circle further along">
+<figcaption><b>Where it turns hardest.</b> The point of greatest curvature, where the circle that hugs the curve is smallest. barcodeRanks up to 1.26 and cellsweep before 1.0.2 look for it; dropEst reads the slopes on either side.</figcaption>
+</figure>
+<figure>
+<img src="{{ '/assets/explained/schematic/bend-tangent.svg' | relative_url }}" alt="A curve that creeps along and then shoots up, and the line from the origin that touches it where the upturn begins">
+<figcaption><b>A tangent from the origin.</b> The line from the origin that just touches the curve, with the rest of the curve above it. alevin draws it on a cumulative curve of its own.</figcaption>
+</figure>
+</div>
+
+The first answer is the most common, and most of this page is about it: what it measures, why it
+ignores the scale of the axes but not the shape of the curve, and how the barcodes it is given
+turn it into a threshold. Curvature and the tangent from the origin come after it.
+
 ## A knee is not a point of the data
 
 Take PBMC 1k and draw its totals four ways. In each drawing, join the curve's two ends with a
