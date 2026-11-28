@@ -338,7 +338,7 @@ barcodes.
 
 ![The rank curves of PBMC 1k and of mouse spinal cord nuclei side by side]({{ '/assets/explained/rank-nuclei.png' | relative_url }})
 
-The two samples differ in how much a cell holds relative to the ambient RNA:
+The two samples differ in how much a cell holds relative to the soup:
 
 | | PBMC 1k | spinal cord nuclei |
 |---|---|---|
@@ -346,15 +346,24 @@ The two samples differ in how much a cell holds relative to the ambient RNA:
 | UMIs per empty droplet (median at ranks 2–10 × the cells) | 13 | 215 |
 | ratio | about 500 | about 10 |
 
-A nucleus holds a fraction of a cell's RNA, and dissociating tissue to nuclei releases far more
-ambient RNA. With a ratio of 10 the two humps of the histogram touch, and the cliff softens into
-a gradual bend. 10x's 15,257 cells run well into it.
+A nucleus holds a fraction of a cell's RNA, and a nuclei preparation bursts every cell on purpose,
+which releases far more RNA into the liquid. The samples also differ in chemistry, 3′ v3 against
+v4, and in counting: Cell Ranger 10.0 counted the nuclei's intronic reads, and Cell Ranger 3.0 did
+not count the PBMC's. With a ratio of 10 the two humps of the histogram touch, and the cliff
+softens into a gradual bend. 10x's 15,257 cells run well into it, and as the cell types showed,
+the bend is where the neurons give way to the glia.
 
-The nuclei's empty droplets hold so much ambient RNA that they form a plateau of their own, about
-200 UMIs high, which ends in a second cliff near rank 155,000. Below it are the stray barcodes. A
-rule that looks only at the shape of the curve now sees two bends, a gradual one and a sharp one,
-and nothing in the shape says which of them is the cells. Most of the differences between knee
-rules on the next pages appear on this sample.
+The nuclei's empty droplets hold so much soup that they form a plateau of their own, about 200
+UMIs high, and the same sum explains how it ends. Below the soup and above the stray barcodes lies
+a second gap: 158,149 barcodes hold at least 100 UMIs, and 160,601 hold at least 10. Across that
+factor of ten, $$r(c)$$ holds at $$N_{\text{cell}} + N_{\text{empty}}$$, and turned back that is a
+second cliff, between those two ranks. It counts the droplets too: 15,257 nuclei among about
+160,000 droplets is $$\lambda \approx 0.10$$, which by the Poisson arithmetic above makes about 5 %
+of the nuclei doublets.
+
+A rule that looks only at the shape of the curve now sees two bends, a gradual one and a sharp
+one, and nothing in the shape says which of them is the cells. Most of the differences between
+knee rules on the next pages appear on this sample.
 
 ## Where each family looks
 
