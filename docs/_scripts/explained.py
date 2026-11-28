@@ -1058,6 +1058,24 @@ def fig_knee_chord_window(p: Sample) -> None:
     save(fig, "knee-chord-window")
 
 
+#: The knee page's worked example of the mean rule: ten barcodes' counts.
+MEAN_EXAMPLE = (100, 90, 80, 10, 5, 4, 3, 2, 1, 1)
+
+
+def note_mean_example() -> None:
+    """The ten-barcode example worked on the page: the chord's slope is the mean of the counts after
+    the first, the height above it rises while a count beats that mean, and UMI-tools' own function
+    picks the last barcode above it."""
+    c = np.array(MEAN_EXAMPLE, dtype=np.int64)
+    cum = np.cumsum(c)
+    g = (cum[-1] - cum[0]) / (c.size - 1)
+    h = (cum - cum[0]) - g * np.arange(c.size)
+    _, knee = umitools.knee_distance(cum)
+    assert knee == int(np.argmax(h)) == int(np.sum(c[1:] > g)), (knee, h)
+    note("knee.mean_example", {"slope": round(float(g), 2), "cumulative": cum.tolist(),
+                               "height": [round(float(x), 1) for x in h], "knee_index": int(knee)})
+
+
 def fig_knee_mean(p: Sample) -> None:
     """dropbead's window on PBMC: the chord, the distance, and the mean it amounts to."""
     N = dropseq.MAX_CELLS
@@ -1846,6 +1864,7 @@ def main() -> None:
         fig_knee_views(p, q)
         fig_knee_parallel()
         fig_knee_chord_window(p)
+        note_mean_example()
         fig_knee_mean(p)
         fig_knee_cobweb(q)
         fig_knee_powerlaw()

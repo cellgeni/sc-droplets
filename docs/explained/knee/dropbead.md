@@ -59,7 +59,8 @@ agree every time.
 On PBMC 1k the top 15,000 hold the 1,222 cells and about 13,800 empty droplets. The mean, 633
 UMIs, lies inside the cliff, and dropbead calls 1,217. The diagonal runs from the origin, so the
 mean includes the first barcode. (UMI-tools' chord starts at the first barcode and leaves it out;
-the difference is a barcode or so.)
+the difference is a barcode or so. The chord widget on [Knee geometry](index.md) draws
+UMI-tools' chord, so on the top 15,000 of the nuclei it finds 4,511 where dropbead finds 4,506.)
 
 So the only real parameter is the window. Here is the answer as the window grows:
 

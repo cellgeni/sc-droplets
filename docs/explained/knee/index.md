@@ -125,7 +125,32 @@ curve or its ends: a logarithm, a cumulative sum, or a different window. Rescali
 ## On the cumulative curve, a chord is a mean
 
 The most common drawing in this family is the cumulative one, with points $$P_i = (i, v_i)$$ and
-$$v_i = c_0 + \dots + c_i$$. Take a chord from $$P_a$$ to $$P_b$$. Its slope is
+$$v_i = c_0 + \dots + c_i$$: the UMIs held by the top $$i + 1$$ barcodes.
+
+Start with ten barcodes, whose counts are 100, 90, 80, 10, 5, 4, 3, 2, 1 and 1. Their cumulative
+counts climb from 100 to 296. The chord from the first point to the last climbs 196 UMIs over 9
+ranks, 21.78 per rank, which is the mean of the last nine counts. Now follow the curve's height
+above the chord, $$h_i = (v_i - v_0) - 21.78\, i$$:
+
+| barcode $$i$$ | count $$c_i$$ | cumulative $$v_i$$ | height above the chord $$h_i$$ |
+|---|---|---|---|
+| 0 | 100 | 100 | 0 |
+| 1 | 90 | 190 | 68.2 |
+| 2 | 80 | 270 | **126.4** |
+| 3 | 10 | 280 | 114.7 |
+| 4 | 5 | 285 | 97.9 |
+| 5 | 4 | 289 | 80.1 |
+| 6 | 3 | 292 | 61.3 |
+| 7 | 2 | 294 | 41.6 |
+| 8 | 1 | 295 | 20.8 |
+| 9 | 1 | 296 | 0 |
+
+Each step adds the barcode's count and takes away the chord's 21.78. So the height rises at
+barcodes 1 and 2, whose counts beat 21.78, and falls from barcode 3 on, whose count does not. The
+farthest point is barcode 2, the last one above the mean, and UMI-tools' own function picks the
+same one.
+
+The same holds for any chord. Take one from $$P_a$$ to $$P_b$$. Its slope is
 
 $$g = \frac{v_b - v_a}{b - a} = \frac{c_{a+1} + \dots + c_b}{b - a}$$
 
@@ -154,8 +179,8 @@ the last barcode, on both samples):
 | [UMI-tools](umitools.md), [alevin-fry](alevinfry.md), first pass | every barcode with a count | 43 | 1,565 | 84 | 158,878 |
 | [zUMIs](zumis.md) | barcodes with at least 100 | 6,761 | 594 | 614 | 15,092 |
 
-dropbead's line starts at the origin rather than at the first barcode, so its mean includes the
-first barcode; UMI-tools and zUMIs leave it out.
+(dropbead's line starts at the origin, so its mean includes the first barcode;
+[its page](dropbead.md) has the detail.)
 
 Each row is easy to read once you know it is a mean:
 
@@ -170,12 +195,14 @@ Each row is easy to read once you know it is a mean:
   the cliff. On the nuclei, the mean of 84 sits below the ambient plateau, so the cut lands at
   the second cliff.
 
-Try it below. "cumulative" and "every barcode" on the nuclei put the knee at the second cliff;
-"≥ 100 UMIs" moves it to the first. Stretching the $$y$$ axis never moves the point, while
-switching to the log-log drawing does. In the cumulative drawing the readout gives the window's
-mean and the last barcode above it. That rank always equals the farthest point. The widget's chord
-joins the window's first and last barcodes, as UMI-tools' does. On the top 15,000 of the nuclei
-it therefore finds 4,511, where dropbead, whose line starts at the origin, finds 4,506.
+Try it below:
+
+- **Switch the drawing.** On the nuclei, the cumulative drawing over every barcode puts the knee
+  at the second cliff, and the log-log drawing near the top of the bend.
+- **Change the window.** "≥ 100 UMIs" moves the cumulative knee from the second cliff to the
+  first. In the cumulative drawing the readout gives the window's mean and the last barcode above
+  it, which is always the farthest point.
+- **Stretch the $$y$$ axis.** The point never moves.
 
 <div class="scd-widget" data-widget="chord" data-pbmc="{{ '/assets/explained/curves/pbmc.json' | relative_url }}" data-nuclei="{{ '/assets/explained/curves/nuclei.json' | relative_url }}"></div>
 
