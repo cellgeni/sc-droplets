@@ -13,8 +13,8 @@ has_children: true
 ## The problem
 
 A droplet run sequences far more barcodes than there are cells. Most droplets hold no cell, only
-ambient RNA released by cells that lysed in the suspension; many barcodes are sequencing errors
-holding a count or two. Ranked by their counts, barcodes trace a characteristic curve: a plateau
+ambient RNA released by cells that lysed in the suspension; many barcodes hold a count or two and
+belong to no droplet at all. Ranked by their counts, barcodes trace a characteristic curve: a plateau
 of cells, a drop (the "knee"), a shoulder of empty droplets, and a long tail. Every method
 decides where the cells end, and they differ in what they look at:
 
