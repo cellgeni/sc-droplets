@@ -49,10 +49,10 @@ those drawings carry a curve that bends: linear axes, log-log axes and the cumul
 histogram has no chord to draw; it belongs to the density family.) Below, the cumulative curve is
 drawn twice: against rank, as the tools draw it, and against log rank, as the previous page did.
 In each drawing, join the curve's two ends with a straight line and mark the point farthest from
-it. The top row is the simulation, where every barcode's kind is known; the bottom row is
-PBMC 1k:
+it. Each row is one drawing: on the left the simulation, where every barcode's kind is known, and
+on the right PBMC 1k:
 
-![The farthest point from the chord in four drawings, on the simulation coloured by kind with its 1,500 cells marked, above PBMC 1k]({{ '/assets/explained/knee-views.png' | relative_url }})
+![The farthest point from the chord in four drawings, one per row: the simulation coloured by kind with its 1,500 cells marked, beside PBMC 1k]({{ '/assets/explained/knee-views.png' | relative_url }})
 
 The rule is the same each time, and so are the data, but the knee moves. The simulation's first
 1,500 barcodes are its cells, so there the right answer is known:

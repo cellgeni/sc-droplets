@@ -953,10 +953,10 @@ def fig_knee_views(p: Sample, q: Sample) -> None:
                  ("cumulative UMIs against rank", r, cum, False, False),
                  ("cumulative UMIs against log rank", np.log10(r), cum, True, False)]
     cells = int(np.sum(kinds == "cell"))
-    fig, axes = plt.subplots(2, 4, figsize=(15, 7.4))
-    for column, (toy_view, pbmc_view, nuclei_view) in enumerate(zip(toy_views, views(p), views(q))):
+    fig, axes = plt.subplots(4, 2, figsize=(10, 13.5))
+    for row_of_drawing, (toy_view, pbmc_view, nuclei_view) in enumerate(zip(toy_views, views(p), views(q))):
         for row, (title, x, y, logx, logy) in enumerate((toy_view, pbmc_view)):
-            ax = axes[row, column]
+            ax = axes[row_of_drawing, row]
             at = farthest(x, y)
             n = x.size
             picks = thin(n) if logx else np.unique(np.concatenate([thin(n, 6000, log=False), np.arange(min(n, 5000))]))
@@ -990,8 +990,8 @@ def fig_knee_views(p: Sample, q: Sample) -> None:
             note(f"{'toy' if row == 0 else 'pbmc'}.view.{title}", at + 1)
         _, xq, yq, _, _ = nuclei_view
         note(f"nuclei.view.{nuclei_view[0]}", farthest(xq, yq) + 1)
-    axes[0, 1].legend(markerscale=5, loc="lower left", fontsize=8)
-    fig.suptitle("the farthest point from the chord, in four drawings of the same totals", y=1.01)
+    axes[1, 0].legend(markerscale=5, loc="lower left", fontsize=8)
+    fig.suptitle("the farthest point from the chord, in four drawings: simulated (left) and PBMC 1k (right)", y=1.0)
     fig.tight_layout()
     save(fig, "knee-views")
 
