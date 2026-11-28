@@ -43,9 +43,16 @@ page derives tested against the code (`tests/test_explained.py`); one family fir
    bifurcation that UMI-tools' ×3 does not reach; Kneedle's searched sensitivity picks the first
    maximum whose fall beats S / (n − 1); alevin's tangent is a count above ln(sum) × the mean
    below; dropEst's lag scales with the barcodes it is given.
-2. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
+2. [x] The barcode-rank curve, revised after review: it now starts from the experiment (five
+   drawn steps; why most droplets hold no cell, by Poisson loading; why an empty droplet is not
+   empty; stray barcodes, which outnumber the droplets and are not sequencing errors), draws the
+   three kinds of barcode, explains the cliff by turning the curve on its side (a sum of each
+   kind's survival count, standing still in the gap), shows where cell types sit (rough marker
+   labels: neurons top the nuclei and glia make the bend; a count cut is a cell-type filter), and
+   gives each of the four drawings its own section.
+3. [ ] The other families, in the reading order: rank and threshold, density, mixture, test
    against ambient, classifier.
-3. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`
+4. [ ] Once two families are written: check the tool-page template in `test_docs_are_accurate.py`
    as the method pages' is.
 
 ## 0.1.0: how it was built

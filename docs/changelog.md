@@ -11,7 +11,11 @@ nav_order: 10
   barcode-rank curve, and the knee-geometry family with a page for each of its nine tools. Their
   figures come from the methods' own code on PBMC 1k and spinal cord nuclei
   (`docs/_scripts/explained.py`), with interactive figures for the chord, the refit loop and a toy
-  rank curve; the identities they derive are tested (`tests/test_explained.py`).
+  rank curve; the identities they derive are tested (`tests/test_explained.py`). The barcode-rank
+  curve starts from the experiment, drawn in five steps, and explains the cliff, the soup and
+  where cell types sit on the curve.
+- The overview no longer calls the one- and two-UMI barcodes sequencing errors: the raw matrix
+  lists only valid barcodes, and these belong to no droplet.
 - On a phone, wide formulas no longer widen the page.
 - alevin's page names its thresholds as the call stores them (`knee_rank`, `gauss_rank`).
 - `dropletqc`: DropletQC's empty droplets (`identify_empty_drops`, v1.0.0), with R's ks estimators

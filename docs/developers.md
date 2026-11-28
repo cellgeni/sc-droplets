@@ -124,6 +124,13 @@ wrong; details that matter; further reading.
 - The interactive figures (`docs/assets/explained/widgets.js`) are plain JavaScript on the
   run-length-coded totals in `docs/assets/explained/curves/`. They illustrate; the numbers on the
   page come from the package.
+- Drawings of the experiment are hand-written SVGs in `docs/assets/explained/schematic/`, with no
+  text in them: the page places them in a `.scd-panels` grid and captions them in plain HTML
+  (kramdown does not read Markdown inside HTML, so no links or formulas there). The grid is three
+  across on a desktop and one on a phone.
+- The rank-curve page labels 10x's cells by type with marker genes (`MARKERS` in the script), a
+  rough label that shows where each type sits on the curve; the script asserts what the page says
+  about the types.
 
 Rerun the script, like `comparison.py`, `families.py` and `figures.py`, when a method's call
 changes.

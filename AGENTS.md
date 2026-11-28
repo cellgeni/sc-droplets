@@ -164,10 +164,11 @@ splits the validation suite into two jobs, each on every core with pytest-xdist'
   in order and every option listed; the methods table is current; every explainer
   (`explains: [id, ...]`) names registered methods whose pages link back to it; pages have
   `title`, `nav_order` and an existing `parent`; relative links and anchors exist.
-- `tests/test_explained.py`: the identities the Explained pages teach from (a chord on the
-  cumulative curve keeps the barcodes above a mean; the refit loops end at fixed points of their
-  maps; Kneedle's searched sensitivity; cellsweep's last maximum), recomputed independently and
-  compared with the methods' own code on `sim`. `docs/_scripts/explained.py` asserts the same on
+- `tests/test_explained.py`: the identities the Explained pages teach from (the rank curve on its
+  side counts the barcodes at or above each total, sums over kinds, and falls by the histogram's
+  bars; a chord on the cumulative curve keeps the barcodes above a mean; the refit loops end at
+  fixed points of their maps; Kneedle's searched sensitivity; cellsweep's last maximum),
+  recomputed independently and compared with the methods' own code on `sim`. `docs/_scripts/explained.py` asserts the same on
   the two public matrices the pages draw.
 - House style: test names read as sentences; a regression test's docstring says what used to go
   wrong; comments explain why.
@@ -202,7 +203,11 @@ this file, for people; keep the two in step.
   by `explained.py`, and every identity they derive is in `tests/test_explained.py`. The
   interactive figures are plain JavaScript (`docs/assets/explained/widgets.js`) on run-length-coded
   totals in `docs/assets/explained/curves/`; they illustrate, and the pages quote the package.
-  Knee geometry is written; the other families are to come.
+  Drawings of the experiment are hand-written, text-free SVGs in
+  `docs/assets/explained/schematic/`, placed in a `.scd-panels` grid (`docs/_includes/head_custom.html`)
+  with plain HTML captions, so the words stay searchable and readable on a phone. The rank-curve
+  page labels 10x's cells by type with marker genes (`MARKERS` in `explained.py`), roughly, to
+  show where each type sits. Knee geometry is written; the other families are to come.
 - Preview: `cd docs && bundle install && bundle exec jekyll serve`.
 
 ## Status
