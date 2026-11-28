@@ -191,7 +191,7 @@ Each row is easy to read once you know it is a mean:
   only cells, and the rule keeps the cells above the average cell: 594, about half. On the
   nuclei the floor lets the whole ambient plateau in (158,149 barcodes), and the mean of 614
   lands near 10x's call.
-- **Every barcode** puts the error tail in the window. On PBMC 1k the mean of 43 still cuts at
+- **Every barcode** puts the stray barcodes in the window. On PBMC 1k the mean of 43 still cuts at
   the cliff. On the nuclei, the mean of 84 sits below the ambient plateau, so the cut lands at
   the second cliff.
 
@@ -208,10 +208,22 @@ Try it below:
 
 ## Moving the window: fixed points
 
-One pass over every barcode puts the error tail in the window. UMI-tools and alevin-fry therefore
-refit: find the knee $$k$$, redraw the curve over the first $$3k$$ barcodes (alevin-fry: $$5k$$),
-find the knee again, and repeat until it stops moving. Write $$f(m)$$ for the knee of the first
-$$m$$ barcodes. The loop is the iteration
+One pass over every barcode puts the stray barcodes in the window. UMI-tools and alevin-fry
+therefore refit: find the knee $$k$$, redraw the curve over the first $$3k$$ barcodes (alevin-fry:
+$$5k$$), find the knee again, and repeat until it stops moving. Here is that loop on the curve.
+Each pass takes a window from rank 1 (the bar) and finds its knee (the dot); the next window is
+three times that knee:
+
+![The refit loop on the curve: each pass's window as a bar and its knee as a dot, on the simulation and on the spinal cord nuclei]({{ '/assets/explained/knee-loop.png' | relative_url }})
+
+- **On the simulation** the first pass, over every barcode, finds exactly the 1,500 cells. Its
+  next window holds three times as many barcodes, two-thirds of them empty droplets, and that
+  window's mean lies above the smallest cells. The loop sheds them and settles at 1,373.
+- **On the nuclei** the first pass stops at the second cliff, 158,878. The windows then shrink
+  pass by pass, the knee walks up through the bend, and after 24 passes it stops at 3,554.
+
+To say where a loop goes without running it, write $$f(m)$$ for the knee of the first $$m$$
+barcodes. The loop is the iteration
 
 $$k_{t+1} = f(c\,k_t), \qquad c = 3 \text{ or } 5$$
 
@@ -221,29 +233,49 @@ the top $$c$$ times as many barcodes.**
 
 To see where an iteration goes, plot the map $$k \mapsto f(ck)$$ against the diagonal and bounce
 between them: a cobweb diagram. Where the map crosses the diagonal from above there is a stable
-fixed point; where it crosses from below, an unstable one.
+fixed point; where it crosses from below, an unstable one. The first panel shows how to read one,
+on a made-up map:
 
-![Cobweb diagrams of the refit loop on the spinal cord nuclei, with multipliers 3 and 5]({{ '/assets/explained/knee-cobweb.png' | relative_url }})
+![How to read a cobweb on a made-up map, then cobweb diagrams of the refit loop on PBMC 1k with multiplier 3 and on the spinal cord nuclei with multipliers 3 and 5]({{ '/assets/explained/knee-cobweb.png' | relative_url }})
 
-On the nuclei both loops start at the same first knee, 158,878, at the second cliff.
-
-- **×3 (UMI-tools).** The map has one fixed point, near 3,570. From 158,878 the knee falls pass
-  by pass, through the first cliff and into the nuclei, and settles after 24 passes at 3,554
-  cells.
-- **×5 (alevin-fry).** The map crosses the diagonal three times. There are stable points near
-  10,450 and 154,450, with an unstable one near 91,000 between them. 158,878 lies beyond the
-  unstable point, so the loop stays at the second cliff and ends at 154,250. Had it started
-  anywhere below about 91,000, it would have settled at 10,390. The dotted path starts at 50,000.
+- **PBMC 1k, ×3.** The map is almost flat. Whatever the window, its knee lands close to the
+  cliff, so the loop settles in a few passes: 1,565, 1,126, 1,097, 1,090, then 1,089.
+- **The nuclei, ×3 (UMI-tools).** The map has one fixed point, near 3,570. From 158,878 the knee
+  falls pass by pass, through the first cliff and into the nuclei, and settles after 24 passes at
+  3,554 cells.
+- **The nuclei, ×5 (alevin-fry).** The map crosses the diagonal three times. There are stable
+  points near 10,400 and 155,000, with an unstable one near 91,000 between them. 158,878 lies
+  beyond the unstable point, so the loop stays at the second cliff and ends at 154,250. Had it
+  started anywhere below about 91,000, it would have settled at 10,390. The dotted path starts at
+  50,000.
 
 A model curve explains the difference. Suppose that over a stretch the counts fall as a power of
-rank, $$c_i \propto i^{-a}$$ with $$0 < a < 1$$. The mean of the top $$m$$ is then about
-$$c_m / (1 - a)$$, because $$\sum_{i \le m} i^{-a} \approx m^{1-a}/(1-a)$$. A barcode is above
-that mean when $$i < m\,(1 - a)^{1/a}$$. So
+rank, $$c_i \propto i^{-a}$$ with $$0 < a < 1$$: on log-log axes, a straight stretch of slope
+$$-a$$. Three steps take it to the knee:
 
-$$f(m) \approx \rho(a)\, m, \qquad \rho(a) = (1 - a)^{1/a}$$
+1. **The mean of a window.** The top $$m$$ counts add up to about
+   $$\int_0^m x^{-a}\,dx = m^{1-a}/(1-a)$$, so their mean is $$m^{-a}/(1-a)$$: the window's last
+   count, $$c_m$$, divided by $$1 - a$$.
+2. **Who is above it.** Barcode $$i$$ beats that mean when $$i^{-a} > m^{-a}/(1-a)$$, that is when
+   $$i < m\,(1-a)^{1/a}$$.
+3. **So the knee is a fixed share of the window:** $$f(m) \approx \rho(a)\, m$$, with
+   $$\rho(a) = (1-a)^{1/a}$$.
 
-and the loop multiplies the knee by $$c\,\rho(a)$$ at every pass. It moves down the curve where
-$$c\,\rho(a) > 1$$, and back up where $$c\,\rho(a) < 1$$.
+The loop multiplies the knee by $$c\,\rho(a)$$ at every pass. It moves down the curve where
+$$c\,\rho(a) > 1$$, and back up where $$c\,\rho(a) < 1$$:
+
+| local slope $$a$$ | share above the mean, $$\rho(a)$$ | ×3: $$3\rho(a)$$ | ×5: $$5\rho(a)$$ |
+|---|---|---|---|
+| 0.05 | 0.358 | 1.08 | 1.79 |
+| 0.17 | 0.334 | 1.00 | 1.67 |
+| 0.3 | 0.305 | 0.91 | 1.52 |
+| 0.5 | 0.25 | 0.75 | 1.25 |
+| 0.65 | 0.199 | 0.60 | 0.99 |
+| 0.8 | 0.134 | 0.40 | 0.67 |
+
+As $$a$$ shrinks towards 0, $$(1-a)^{1/a}$$ rises towards $$1/e \approx 0.37$$ (the limit that
+defines $$e$$), and it falls as $$a$$ grows. So no stretch flatter than $$a = 1$$ keeps more than
+37 % of a window above its mean.
 
 ![The share of a window above its mean, against the local slope of the curve, with the critical slopes of multipliers 3 and 5]({{ '/assets/explained/knee-powerlaw.png' | relative_url }})
 
@@ -258,7 +290,7 @@ Three consequences follow.
 - **A larger multiplier needs a steeper bend to stop it.** A stable fixed point sits where the
   curve steepens past the critical slope $$a^\ast$$, where $$c\,\rho(a^\ast) = 1$$:
   - with ×3, $$a^\ast = 0.17$$, so the nuclei's gentle bend is enough;
-  - with ×5, $$a^\ast = 0.65$$, which the bend reaches only further down (near 10,450) and the
+  - with ×5, $$a^\ast = 0.65$$, which the bend reaches only further down (near 10,400) and the
     second cliff easily.
 - **On a sharp cliff the multiplier hardly matters.** PBMC 1k's cliff is so steep that the map is
   almost flat. Any window from 3,000 barcodes to all of them gives a knee between 1,081 and
@@ -269,15 +301,16 @@ Three consequences follow.
 The power law is a local model; the real window's mean includes every barcode above it. The
 maps in the figures are computed on the real curves and show the same structure.
 
-Change the multiplier below and watch fixed points appear, merge and vanish. Drag the first knee
-to start the loop elsewhere. [alevin-fry's page](alevinfry.md#a-second-fixed-point) draws every
-multiplier at once.
+Try it below:
+
+- **Change the multiplier** and watch fixed points appear, merge and vanish.
+- **Drag the first knee** to start the loop somewhere else.
+- **Switch to PBMC 1k** for a flat map, where every multiplier settles near the cliff.
+
+(The widget runs UMI-tools' form of the loop for every multiplier. [alevin-fry's](alevinfry.md)
+differs by a barcode or two, and its page draws every multiplier at once.)
 
 <div class="scd-widget" data-widget="cobweb" data-sample="nuclei" data-pbmc="{{ '/assets/explained/curves/pbmc.json' | relative_url }}" data-nuclei="{{ '/assets/explained/curves/nuclei.json' | relative_url }}"></div>
-
-The widget uses UMI-tools' form of the loop for every multiplier. alevin-fry's differs in two
-small ways: its mean divides by the window's length rather than one less, and ties at the mean
-count as cells. That moves a knee by a barcode or two.
 
 ## Linear and log-log drawings
 

@@ -244,12 +244,16 @@ def refit_map(s: Sample, multiplier: float, ks: np.ndarray, form: str = "umitool
 
 
 def fixed_points(ks: np.ndarray, g: np.ndarray, smallest: int = 500) -> List[Tuple[int, str]]:
-    """Where g crosses the diagonal (on the grid): stable where it crosses from above."""
+    """Where g crosses the diagonal (on the grid): stable where it crosses from above. A grid point
+    that lands exactly on the diagonal is one crossing, not two."""
     side = np.sign(g - ks)
     found = []
-    for i in np.flatnonzero(np.diff(side) != 0):
-        if ks[i] >= smallest:
-            found.append((int(ks[i + 1] if side[i] > 0 else ks[i]), "stable" if side[i] > 0 else "unstable"))
+    nonzero = np.flatnonzero(side != 0)
+    for a, b in zip(nonzero[:-1], nonzero[1:]):
+        if side[a] != side[b] and ks[a] >= smallest:
+            exact = np.flatnonzero(side[a + 1:b] == 0)
+            k = ks[a + 1 + exact[0]] if exact.size else (ks[b] if side[a] > 0 else ks[a])
+            found.append((int(k), "stable" if side[a] > 0 else "unstable"))
     return found
 
 
@@ -1152,17 +1156,51 @@ def cobweb(ax, s: Sample, multiplier: float, form: str, title: str, low: float =
     return passes, points
 
 
-def fig_knee_cobweb(q: Sample) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
-    p3, f3 = cobweb(axes[0], q, 3, "umitools", "", low=1000)
-    p5, f5 = cobweb(axes[1], q, 5, "alevinfry", "", low=1000, also_from=50000)
-    axes[0].set_title(f"×3 (UMI-tools): the passes end at {p3[-1][1] + 1:,}")
-    axes[1].set_title(f"×5 (alevin-fry): the passes end at {p5[-1][1] + 1:,}")
-    axes[0].legend(loc="upper left", fontsize=8)
-    axes[1].legend(loc="upper left", fontsize=8)
-    fig.suptitle(f"{q.label}: the refit loop as a map (filled: stable fixed points; open: unstable)", y=1.02)
+def cobweb_howto(ax) -> None:
+    """A made-up map, k -> 6 k^0.75, with its first passes labelled: how to read a cobweb."""
+    ks = np.logspace(2, 5, 200)
+    ax.plot(ks, 6 * ks ** 0.75, color=GREY, lw=1.6, label="the map: k → knee of the next window")
+    ax.plot(ks, ks, color="k", lw=0.8, ls="--", label="k = k")
+    knees = [30000.0]
+    for _ in range(8):
+        knees.append(6 * knees[-1] ** 0.75)
+    px, py = [knees[0]], [knees[0]]
+    for k in knees[1:]:
+        px += [px[-1], k]
+        py += [k, k]
+    ax.plot(px, py, color=VERMILLION, lw=1.2)
+    ax.plot(knees[0], knees[0], "o", color=VERMILLION, ms=5, mfc="white")
+    star = 6.0 ** 4
+    ax.plot(star, star, "o", color="k", ms=7)
+    arrow = {"arrowstyle": "->", "color": "k", "lw": 0.8}
+    ax.annotate("1. start at the first knee,\non the diagonal", (knees[0], knees[0]), (1.5e3, 6e4), fontsize=8, arrowprops=arrow)
+    ax.annotate("2. down to the map:\nthe knee of its window", (knees[0], knees[1]), (1.2e4, 1.6e3), fontsize=8, arrowprops=arrow)
+    ax.annotate("3. across to the diagonal:\nthat knee sets the next window", (knees[1], knees[1]), (1.3e2, 1.6e4), fontsize=8,
+                arrowprops=arrow)
+    ax.annotate("4. the steps shrink into the\nfixed point, where map and\ndiagonal cross", (star, star), (1.6e3, 2.2e2),
+                fontsize=8, arrowprops=arrow)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("knee k (log)")
+    ax.set_ylabel("next knee (log)")
+    ax.set_title("how to read a cobweb (a made-up map)")
+
+
+def fig_knee_cobweb(p: Sample, q: Sample) -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(11, 9.2))
+    cobweb_howto(axes[0, 0])
+    pp, fp = cobweb(axes[0, 1], p, 3, "umitools", "", low=100)
+    p3, f3 = cobweb(axes[1, 0], q, 3, "umitools", "", low=1000)
+    p5, f5 = cobweb(axes[1, 1], q, 5, "alevinfry", "", low=1000, also_from=50000)
+    axes[0, 1].set_title(f"{p.label}, ×3: a flat map; the passes end at {pp[-1][1] + 1:,}")
+    axes[1, 0].set_title(f"{q.label}, ×3 (UMI-tools): the passes end at {p3[-1][1] + 1:,}")
+    axes[1, 1].set_title(f"{q.label}, ×5 (alevin-fry): the passes end at {p5[-1][1] + 1:,}")
+    for ax in (axes[0, 1], axes[1, 0], axes[1, 1]):
+        ax.legend(loc="upper left", fontsize=8)
+    fig.suptitle("the refit loop as a map (filled: stable fixed points; open: unstable)", y=1.0)
     fig.tight_layout()
     save(fig, "knee-cobweb")
+    note("pbmc.cobweb.x3.knees", [k + 1 for _, k in pp])
     note("nuclei.cobweb.x3.fixed", f3)
     note("nuclei.cobweb.x5.fixed", f5)
     note("nuclei.cobweb.x3.passes", len(p3))
@@ -1170,6 +1208,40 @@ def fig_knee_cobweb(q: Sample) -> None:
     for m in (2, 4, 6, 8):
         ks = np.unique(np.round(np.logspace(1, math.log10(q.n), 800)).astype(np.int64))
         note(f"nuclei.cobweb.x{m}.fixed", fixed_points(ks, refit_map(q, m, ks)))
+
+
+def fig_knee_loop(q: Sample) -> None:
+    """The refit loop on the curve itself: each pass's window as a bar from rank 1, and its knee as a
+    dot, on the simulation (whose cells are known) beside the nuclei."""
+    r, c, kinds = sorted_toy()
+    cum = np.cumsum(c)
+    toy_passes = iterate(lambda m: umitools_pass(c, cum, m), c.size, lambda k: min(3 * k, c.size))
+    _, nuclei_passes = umitools.distance_knee(q.c)
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7.4), sharex="col", gridspec_kw={"height_ratios": [1, 1.25]})
+    for column, (label, ranks, counts, passes) in enumerate((("simulated", r, c, toy_passes),
+                                                             (q.label, q.ranks, q.c.astype(np.float64), nuclei_passes))):
+        ax = axes[0, column]
+        if column == 0:
+            scatter_kinds(ax, ranks, counts, kinds, thin(counts.size))
+        else:
+            picks = thin(counts.size)
+            ax.plot(ranks[picks], counts[picks], color=GREY, lw=1.4)
+        for t, (_, k) in enumerate(passes):
+            ax.plot(k + 1, counts[k], "o", color=VERMILLION, ms=5 if t < len(passes) - 1 else 8, mfc="white" if t < len(passes) - 1 else VERMILLION, zorder=3)
+        rank_axes(ax)
+        ax.set_title(f"{label}: ×3 from every barcode, {len(passes)} passes to {passes[-1][1] + 1:,}")
+        ax = axes[1, column]
+        for t, (m, k) in enumerate(passes):
+            ax.plot([1, m], [t, t], color=LIGHT, lw=5, solid_capstyle="butt")
+            ax.plot(k + 1, t, "o", color=VERMILLION, ms=5)
+        ax.set_xscale("log")
+        ax.invert_yaxis()
+        ax.set_xlabel("rank (log)")
+        ax.set_ylabel("pass")
+        ax.set_title("each pass: its window (bar) and its knee (dot)", fontsize=9)
+        note(f"{'toy' if column == 0 else 'nuclei'}.loop.x3", [(int(m), int(k) + 1) for m, k in passes])
+    fig.tight_layout()
+    save(fig, "knee-loop")
 
 
 def fig_knee_powerlaw() -> None:
@@ -1189,6 +1261,15 @@ def fig_knee_powerlaw() -> None:
     ax.set_ylim(0, 0.42)
     fig.tight_layout()
     save(fig, "knee-powerlaw")
+
+
+POWERLAW_SLOPES = (0.05, 0.17, 0.3, 0.5, 0.65, 0.8)
+
+
+def note_powerlaw_table() -> None:
+    """On a power-law stretch, the share of a window above its mean, and what x3 and x5 do to it."""
+    note("powerlaw.table", {a: {"rho": round(float(rho(np.array(a))), 3), "x3": round(3 * float(rho(np.array(a))), 2),
+                                "x5": round(5 * float(rho(np.array(a))), 2)} for a in POWERLAW_SLOPES})
 
 
 def critical_slope(multiplier: float) -> float:
@@ -1866,7 +1947,9 @@ def main() -> None:
         fig_knee_chord_window(p)
         note_mean_example()
         fig_knee_mean(p)
-        fig_knee_cobweb(q)
+        fig_knee_loop(q)
+        fig_knee_cobweb(p, q)
+        note_powerlaw_table()
         fig_knee_powerlaw()
         fig_knee_linear_loglog(p)
         fig_knee_curvature(p)
