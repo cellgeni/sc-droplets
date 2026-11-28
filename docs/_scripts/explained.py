@@ -48,7 +48,7 @@ BLUE, VERMILLION, GREEN, PURPLE, ORANGE, SKY = PALETTE[:6]
 GREY = "#8c8c8c"
 LIGHT = "#d0d0d0"
 TRUTH_COLOURS = {"cell": BLUE, "empty": ORANGE, "low": GREY}
-TRUTH_LABELS = {"cell": "cells", "empty": "empty droplets (ambient RNA)", "low": "error barcodes"}
+TRUTH_LABELS = {"cell": "cells", "empty": "empty droplets (soup)", "low": "stray barcodes"}
 
 plt.rcParams.update({
     "font.size": 10,
@@ -340,6 +340,70 @@ def note_poisson() -> None:
     lam = lambda_for_doublets(0.01)
     note("poisson.lambda_for_1pct_doublets", round(lam, 4))
     note("poisson.empty_at_1pct_doublets", round(math.exp(-lam), 3))
+
+
+#: The simulation the rank-curve page draws, which is also the toy widget's default: the package's
+#: simulator with a thin soup, so that the gap between empty droplets and cells is wide enough to see.
+TOY = {"n_cells": 1500, "cell_umis": 3000.0, "n_empty": 8000, "empty_umis": 15.0, "n_low": 30000, "low_umis": 2.0}
+KINDS = ("cell", "empty", "low")
+
+
+def toy() -> Tuple[np.ndarray, np.ndarray]:
+    """The simulated totals, and what each barcode is: cell, empty or low (a stray barcode)."""
+    from sc_droplets.simulate import simulate_droplets
+
+    adata = simulate_droplets(seed=0, **TOY)
+    return np.asarray(adata.X.sum(axis=1)).ravel().astype(np.int64), adata.obs["truth"].to_numpy().astype(str)
+
+
+def fig_rank_components() -> None:
+    """On its side, the rank curve counts the barcodes at or above each total, so it is the sum of
+    each kind's count, N_k S_k(c). Between the kinds the sum stands still: stood up, that is the
+    cliff."""
+    totals, truth = toy()
+    c = np.arange(1, totals.max() + 1)
+    parts = {kind: survival(np.sort(totals[truth == kind])[::-1], c) for kind in KINDS}
+    r = survival(np.sort(totals)[::-1], c)
+    assert np.array_equal(sum(parts.values()), r), "the kinds' counts do not add up to r(c)"
+    cells = int(np.sum(truth == "cell"))
+    top_empty, low_cell = int(totals[truth == "empty"].max()), int(totals[truth == "cell"].min())
+    assert top_empty < low_cell, "the simulated soup reaches the cells: no gap to draw"
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
+    ax = axes[0]
+    ax.axvspan(top_empty, low_cell, color="#eeeeee", zorder=0)
+    for kind in KINDS:
+        y = parts[kind].astype(np.float64)
+        y[y == 0] = np.nan
+        ax.plot(c, y, color=TRUTH_COLOURS[kind], lw=1.6, label=f"{TRUTH_LABELS[kind]}", zorder=2)
+    ax.plot(c, r, color="k", lw=1.3, ls=(0, (4, 2)), label="all barcodes: their sum, r(c)", zorder=3)
+    ax.axhline(cells, color=BLUE, lw=0.9, ls=":", zorder=1)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("UMIs, c (log)")
+    ax.set_ylabel("barcodes with at least c UMIs (log)")
+    ax.set_title("On its side: each kind's count, and their sum")
+    ax.annotate(f"the gap: the sum stays\nat the {cells:,} cells", (math.sqrt(top_empty * low_cell), cells),
+                (500, 25), arrowprops={"arrowstyle": "->", "color": "k"}, fontsize=9)
+    ax.legend(loc="upper right", fontsize=9)
+    ax = axes[1]
+    order = np.argsort(-totals, kind="stable")
+    ranks = np.arange(1, totals.size + 1)
+    ax.axhspan(top_empty, low_cell, color="#eeeeee", zorder=0)
+    for kind in ("low", "empty", "cell"):
+        at = truth[order] == kind
+        ax.scatter(ranks[at], totals[order][at], s=2, color=TRUTH_COLOURS[kind], linewidths=0,
+                   label=TRUTH_LABELS[kind], rasterized=True, zorder=2)
+    ax.axvline(cells, color=BLUE, lw=0.9, ls=":", zorder=1)
+    rank_axes(ax)
+    ax.set_title("Turned back: the flat stretch stands up as the cliff")
+    ax.annotate("the cliff", (cells, math.sqrt(top_empty * low_cell)), (60, 60),
+                arrowprops={"arrowstyle": "->", "color": "k"}, fontsize=9)
+    ax.legend(markerscale=5, loc="lower left", fontsize=9)
+    fig.tight_layout()
+    save(fig, "rank-components")
+    note("toy.n", {k: int(np.sum(truth == k)) for k in KINDS})
+    note("toy.largest_empty_and_smallest_cell", [top_empty, low_cell])
+    note("toy.gap_decades", round(math.log10(low_cell / top_empty), 2))
 
 
 def fig_rank_toy() -> None:
@@ -1323,6 +1387,7 @@ def main() -> None:
         for s in (p, q):
             note_rank_counts(s)
         note_poisson()
+        fig_rank_components()
         fig_rank_toy()
         fig_rank_anatomy(p)
         fig_rank_survival(p)
