@@ -459,23 +459,36 @@ def fig_rank_anatomy(p: Sample) -> None:
 
 
 def fig_rank_survival(p: Sample) -> None:
-    """The rank curve turned on its side is a survival function; its slope is the density."""
-    fig, axes = plt.subplots(2, 1, figsize=(7.2, 5.6), sharex=True, gridspec_kw={"height_ratios": [1.2, 1]})
-    picks = thin(p.n)
+    """PBMC 1k on its side, as the simulation: 10x's cells' count, everything else's, and their sum;
+    under it the histogram of the same totals, which is the sum's fall across each bin."""
+    fig, axes = plt.subplots(2, 1, figsize=(7.4, 6.2), sharex=True, gridspec_kw={"height_ratios": [1.25, 1]})
     logc = np.log10(p.c.astype(np.float64))
+    grid = np.unique(np.round(np.logspace(0, math.log10(p.c[0]), 600), 1))
+    tenx = np.zeros(p.n, dtype=bool)
+    tenx[p.tenx_ranks - 1] = True
+    cells = survival(p.c[tenx], grid)
+    rest = survival(p.c[~tenx], grid)
+    total = survival(p.c, grid)
+    assert np.array_equal(cells + rest, total)
     ax = axes[0]
-    ax.plot(logc[picks], p.ranks[picks], color=GREY, lw=1.4)
-    ax.scatter(logc[p.tenx_ranks - 1], p.tenx_ranks, s=3, color=BLUE, linewidths=0, label="10x's cells")
+    for counts, colour, label in ((cells, BLUE, f"10x's {tenx.sum():,} cells"), (rest, ORANGE, "everything else")):
+        y = counts.astype(np.float64)
+        y[y == 0] = np.nan
+        ax.plot(np.log10(grid), y, color=colour, lw=1.6, label=label)
+    ax.plot(np.log10(grid), total, color="k", lw=1.3, ls=(0, (4, 2)), label="their sum, r(c)")
+    lo, hi = survival(p.c, [1000, 30])
+    ax.annotate(f"from 1,000 down to 30 UMIs,\nr(c) grows only from {lo:,} to {hi:,}", (2.2, hi), (2.55, 1.2e4),
+                fontsize=9, arrowprops={"arrowstyle": "->", "color": "k"})
     ax.set_yscale("log")
-    ax.set_ylabel("barcodes with at least\nthis many UMIs (log)")
-    ax.set_title(f"{p.label}: the rank curve on its side is a survival function")
-    ax.legend(loc="upper right", markerscale=4)
+    ax.set_ylabel("barcodes with at least\nc UMIs (log)")
+    ax.set_title(f"{p.label} on its side: 10x's cells, everything else, and their sum")
+    ax.legend(loc="lower left", fontsize=9)
     ax = axes[1]
     bins = np.linspace(0, logc.max() + 0.05, 90)
     ax.hist(logc, bins=bins, color=GREY)
     ax.hist(logc[p.tenx_ranks - 1], bins=bins, color=BLUE)
     ax.set_yscale("log")
-    ax.set_xlabel("UMIs (log10)")
+    ax.set_xlabel("UMIs, c (log10)")
     ax.set_ylabel("barcodes per bin (log)")
     ax.set_title("the histogram of the same totals: each steep fall above is a hump here")
     fig.tight_layout()
