@@ -355,10 +355,13 @@ same factor is harmless: it divides $$\kappa$$ by the factor everywhere, which i
 the logarithm does not matter. Stretching one axis is not harmless. A curvature knee is a
 property of the plot's shape, not only of the curve.
 
-**It amplifies noise.** A second difference $$(y_{i+1} - 2y_i + y_{i-1}) / h^2$$ of points with
-noise $$\sigma$$ has a standard deviation of $$\sqrt{6}\,\sigma / h^2$$. On PBMC 1k's log-log
-curve, the curvature taken straight from the points ranges from −2,309 to 3,090. Taken from a
-smoothing spline it ranges from −8.2 to 3.7, and only then does the bend stand out:
+**It amplifies noise.** Curvature needs a second derivative, and from points that means a second
+difference, $$(y_{i+1} - 2y_i + y_{i-1}) / h^2$$. If each point carries independent noise of
+standard deviation $$\sigma$$, the three terms' variances add up to $$(1 + 4 + 1)\,\sigma^2$$, so
+the second difference has a standard deviation of $$\sqrt{6}\,\sigma / h^2$$: the closer the
+points, the larger the noise. On PBMC 1k's log-log curve, the curvature taken straight from the
+points ranges from −2,309 to 3,090. Taken from a smoothing spline it ranges from −8.2 to 3.7, and
+only then does the bend stand out:
 
 ![barcodeRanks' smoothing spline on PBMC 1k, and the curvature from the raw points against the curvature from the spline]({{ '/assets/explained/knee-curvature.png' | relative_url }})
 
@@ -373,8 +376,10 @@ answer:
   *linear* rank, and takes the most negative second derivative. On a linear rank axis the
   sharpest change of slope lies among the first few barcodes, so the cut falls at rank 2 on both
   samples.
-- **[dropEst](dropest.md)** takes slopes over a lag of 5 % of all barcodes. On a raw matrix that
-  is 11,730 ranks for PBMC 1k, nine times the number of cells, and its estimate is 125,227.
+- **[dropEst](dropest.md)** smooths by taking slopes over a lag: 5 % of all barcodes. On a raw
+  matrix that is 11,730 ranks for PBMC 1k, nine times the number of cells. A slope over that many
+  ranks averages across the whole cliff and the shoulder below it, so the cliff no longer stands
+  out, and the estimate is 125,227.
 
 A related point is the **inflection**: the steepest point of the cliff, where the log-log slope
 is least. It marks the middle of the cliff, not its top. barcodeRanks reports it beside its knee
@@ -383,11 +388,17 @@ is least. It marks the middle of the cliff, not its top. barcodeRanks reports it
 ## A tangent from the origin
 
 [alevin](alevin.md) draws the log of the cumulative counts of its top barcodes, summed from the
-smallest up. It takes the line from the origin that touches this curve, so every later point
-lies on or above the line. At the touching point the curve's slope equals its average slope from
-the origin, $$y'(j) = y(j)/j$$: the same parallel-tangent idea, with the origin as one end of the
-chord. It finds 1,362 cells on PBMC 1k and 1,140 on the nuclei. alevin then corrects the count
-with a valley in the density of log counts, which belongs to the density family.
+smallest up. Read from left to right, each step adds one more barcode, smallest first, so the
+cells come last and make the curve shoot up at its right-hand end. alevin takes the line from the
+origin that touches this curve with every later point on or above it, and that line meets the
+curve where the upturn begins:
+
+![The tangent from the origin to alevin's curve on PBMC 1k, and the counts against the threshold the tangent amounts to, on PBMC 1k and the nuclei]({{ '/assets/explained/alevin-tangent.png' | relative_url }})
+
+At the touching point the curve's slope equals its average slope from the origin,
+$$y'(j) = y(j)/j$$: the same parallel-tangent idea, with the origin as one end of the chord. It
+finds 1,362 cells on PBMC 1k and 1,140 on the nuclei. alevin then corrects the count with a valley
+in the density of log counts, which belongs to the density family.
 
 ## The family in one table
 
