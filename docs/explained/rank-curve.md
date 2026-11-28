@@ -241,6 +241,77 @@ methods divide along these lines:
   they choose a bandwidth.
 - **Mixture** rules fit the right-hand side: one component $$N_k f_k$$ per kind.
 
+## Where the cells sit, and when one looks empty
+
+### What sets a cell's total
+
+A cell's droplet holds the cell's RNA, times the share captured, plus the soup. Cell types differ
+in how much RNA they hold, by factors, so each type sits at its own height on the plateau. The
+figure labels 10x's cells by type and shows where each type sits; the strip under each curve gives
+the make-up of each stretch of ranks.
+
+![The rank curves of PBMC 1k and of the spinal cord nuclei, each above a strip showing which cell types fill each stretch of ranks, and beside histograms of each type's log totals against the soup's]({{ '/assets/explained/rank-types.png' | relative_url }})
+
+- **PBMC 1k.** Myeloid cells, monocytes (median 9,558 UMIs) and dendritic cells (13,713), fill the
+  top of the plateau: 219 of the top 300 barcodes. T, B and NK cells, with medians from 5,069 to
+  6,717, fill the rest. Platelets, fragments of cells with little RNA, sit at the bottom, with a
+  median of 1,330 UMIs at a median rank of 1,159 of 1,222. Below them, at ranks 1,135 to 1,239,
+  are 41 barcodes with none of the markers, whose UMIs are almost all mitochondrial (median 98 %):
+  the mark of a damaged cell that has lost its cytoplasm's RNA but kept its mitochondria.
+- **Spinal cord nuclei.** Neurons (median 6,615 UMIs) fill the top: 2,733 of the top 3,000. Glia,
+  that is oligodendrocytes, astrocytes and microglia, with medians from 1,627 to 1,743, fill the
+  rest. The curve's gradual bend is where the neurons give way to the glia.
+
+The labels are rough. Each of 10x's cells takes the type whose marker genes make up the largest
+share of its UMIs, relative to that share in the average cell. The markers are LYZ, S100A8,
+S100A9, CD14 and FCN1 (monocytes), FCER1A and CLEC10A (dendritic cells), CD3D, CD3E, IL7R and TRAC
+(T cells), MS4A1, CD79A and CD79B (B cells), NKG7, GNLY and KLRD1 (NK cells) and PPBP and PF4
+(platelets). For the nuclei they are Snap25, Rbfox3, Syt1 and Meg3 (neurons), Mbp, Plp1, Mobp and
+St18 (oligodendrocytes), Pdgfra and Cspg4 (their precursors), Gja1, Aqp4 and Slc1a2 (astrocytes),
+Cx3cr1, P2ry12 and Csf1r (microglia) and Cldn5 and Flt1 (endothelial cells). That is enough to see
+where each type sits, not to annotate the samples.
+
+On its side, the curve is now a sum with a term for each type as well as for each kind:
+
+$$r(c) = \sum_{\text{types } t} N_t\, S_t(c) + N_{\text{empty}}\, S_{\text{empty}}(c) + N_{\text{stray}}\, S_{\text{stray}}(c)$$
+
+Every type adds a fall of its own, so the plateau gets steps, and a step between two types can
+look like a knee.
+
+### Could an empty droplet pass for a small cell?
+
+By its total, yes, once a type holds about as much as a droplet of soup. In PBMC 1k nothing comes
+close: the smallest cell 10x called holds 503 UMIs, and 99 % of the droplets of soup hold 23 or
+fewer. In the nuclei it nearly happens. A tenth of the glia hold fewer than about 650 to 800 UMIs,
+while 99 % of the soup holds 491 or fewer, and the two humps touch in the histogram.
+
+The reverse matters more in practice: a rule that reads only the total treats the cells nearest
+the soup as soup. A cut on the count is also a cut on cell type, and what the knee rules keep
+shows it. Of the 321 barcodes Kneedle keeps on PBMC 1k, 228 are myeloid. On the nuclei, 3,129 of
+the 3,554 barcodes UMI-tools keeps are neurons, and so are 3,609 of dropbead's 4,506.
+
+Cell types make the problem harder in three ways:
+
+- **The plateau has steps.** Each type adds its own fall to the sum, so a rule looking for a bend
+  can find one between types.
+- **The smallest type sits next to the soup.** Whatever holds the least RNA is the first a
+  threshold on the total loses: platelets in blood, glia in nervous tissue. Neutrophils are the
+  textbook case, with little RNA and much RNase. In 10x's own
+  [tutorial](https://www.10xgenomics.com/support/software/cell-ranger/latest/tutorials/cr-tutorial-neutrophils),
+  Cell Ranger's default call finds 1,886 cells in a sample expected to hold about 8,000, and the
+  neutrophils form a second knee below the first.
+- **The soup looks like the cells that broke.** In brain nuclei it is mostly neuronal (Caglayan et
+  al. 2022), so a glial nucleus close to the soup in total can also carry a neuronal signal.
+
+What tells a small cell from a droplet of soup is its content, not its total: a cell's profile
+differs from the soup's even when their totals match. That is the idea of the
+[test against ambient](../overview/index.md#families):
+[EmptyDrops](../methods/dropletutils/emptydrops.md), and the step
+[Cell Ranger](../methods/cellranger/cellranger.md) added in 3.0 to catch cells with little RNA,
+whose totals look like an empty droplet's. Features beyond the total, such as the mitochondrial
+share of those 41 damaged cells or the unspliced share of a nucleus
+([DropletQC](../methods/dropletqc/empty-drops.md)), belong to the classifier family.
+
 ## Four ways to draw it
 
 The same totals can be drawn in several ways, and each way shows something different.
