@@ -941,32 +941,53 @@ def views(s: Sample):
 
 
 def fig_knee_views(p: Sample, q: Sample) -> None:
-    fig, axes = plt.subplots(1, 4, figsize=(15, 3.6))
-    for ax, (title, x, y, logx, logy), (_, xq, yq, _, _) in zip(axes, views(p), views(q)):
-        at = farthest(x, y)
-        at_q = farthest(xq, yq)
-        picks = thin(p.n) if logx else np.unique(np.concatenate([thin(p.n, 6000, log=False), np.arange(5000)]))
-        ax.plot(x[picks], y[picks], color=GREY, lw=1.4)
-        ax.plot([x[0], x[-1]], [y[0], y[-1]], color="k", ls="--", lw=1)
-        ax.plot(x[at], y[at], "o", color=VERMILLION, ms=7)
-        ax.set_title(f"{title}\nknee at rank {at + 1:,}")
-        ax.set_xlabel("log10 rank" if logx else "rank")
-        if logy:
-            ax.set_ylabel("log10 UMIs")
-        if not logx:  # everything happens at the left edge: zoom in on it
-            inset = ax.inset_axes([0.4, 0.25, 0.55, 0.55])
-            near = np.arange(3000)
-            inset.plot(x[near], y[near], color=GREY, lw=1.4)
-            inset.plot(x[at], y[at], "o", color=VERMILLION, ms=5)
-            slope = (y[-1] - y[0]) / (x[-1] - x[0])
-            inset.plot(x[near], y[0] + slope * (x[near] - x[0]), color="k", ls="--", lw=1)
-            inset.set_ylim(0, y.max() * 1.05)
-            inset.set_title("ranks 1 – 3,000", fontsize=8)
-            inset.tick_params(labelsize=7)
-        note(f"pbmc.view.{title}", at + 1)
-        note(f"nuclei.view.{title}", at_q + 1)
-    fig.suptitle(f"{p.label}: the farthest point from the chord, in four drawings of the same totals "
-                 f"(10x called {p.tenx_ranks.size:,})", y=1.04)
+    """The farthest point from the chord in four drawings: on the simulation, whose cells are
+    known, above PBMC 1k."""
+    r, c, kinds = sorted_toy()
+    cum = np.cumsum(c)
+    toy_views = [("UMIs against rank", r, c, False, False), ("both on log scales", np.log10(r), np.log10(c), True, True),
+                 ("cumulative UMIs against rank", r, cum, False, False),
+                 ("cumulative UMIs against log rank", np.log10(r), cum, True, False)]
+    cells = int(np.sum(kinds == "cell"))
+    fig, axes = plt.subplots(2, 4, figsize=(15, 7.4))
+    for column, (toy_view, pbmc_view, nuclei_view) in enumerate(zip(toy_views, views(p), views(q))):
+        for row, (title, x, y, logx, logy) in enumerate((toy_view, pbmc_view)):
+            ax = axes[row, column]
+            at = farthest(x, y)
+            n = x.size
+            picks = thin(n) if logx else np.unique(np.concatenate([thin(n, 6000, log=False), np.arange(min(n, 5000))]))
+            if row == 0:
+                scatter_kinds(ax, x, y, kinds, picks)
+                boundary = math.log10(cells + 0.5) if logx else cells + 0.5
+                ax.axvline(boundary, color=BLUE, lw=0.9, ls=":")
+                ax.set_title(f"simulated: {title}\nknee at rank {at + 1:,} ({cells:,} cells)")
+            else:
+                ax.plot(x[picks], y[picks], color=GREY, lw=1.4)
+                ax.set_title(f"{p.label}: {title}\nknee at rank {at + 1:,} (10x called {p.tenx_ranks.size:,})")
+            ax.plot([x[0], x[-1]], [y[0], y[-1]], color="k", ls="--", lw=1)
+            ax.plot(x[at], y[at], "o", color=VERMILLION, ms=7, zorder=3)
+            ax.set_xlabel("log10 rank" if logx else "rank")
+            if logy:
+                ax.set_ylabel("log10 UMIs")
+            if not logx:  # everything happens at the left edge: zoom in on it
+                inset = ax.inset_axes([0.4, 0.25, 0.55, 0.55])
+                near = np.arange(min(n, 3000))
+                if row == 0:
+                    scatter_kinds(inset, x, y, kinds, near)
+                    inset.axvline(cells + 0.5, color=BLUE, lw=0.9, ls=":")
+                else:
+                    inset.plot(x[near], y[near], color=GREY, lw=1.4)
+                inset.plot(x[at], y[at], "o", color=VERMILLION, ms=5, zorder=3)
+                slope = (y[-1] - y[0]) / (x[-1] - x[0])
+                inset.plot(x[near], y[0] + slope * (x[near] - x[0]), color="k", ls="--", lw=1)
+                inset.set_ylim(0, y.max() * 1.05)
+                inset.set_title("ranks 1 – 3,000", fontsize=8)
+                inset.tick_params(labelsize=7)
+            note(f"{'toy' if row == 0 else 'pbmc'}.view.{title}", at + 1)
+        _, xq, yq, _, _ = nuclei_view
+        note(f"nuclei.view.{nuclei_view[0]}", farthest(xq, yq) + 1)
+    axes[0, 1].legend(markerscale=5, loc="lower left", fontsize=8)
+    fig.suptitle("the farthest point from the chord, in four drawings of the same totals", y=1.01)
     fig.tight_layout()
     save(fig, "knee-views")
 

@@ -44,18 +44,33 @@ turn it into a threshold. Curvature and the tangent from the origin come after i
 
 ## A knee is not a point of the data
 
-Take PBMC 1k and draw its totals four ways. In each drawing, join the curve's two ends with a
-straight line and mark the point of the curve farthest from it:
+The [previous page](../rank-curve.md#four-ways-to-draw-it) drew the totals four ways. Three of
+those drawings carry a curve that bends: linear axes, log-log axes and the cumulative curve. (The
+histogram has no chord to draw; it belongs to the density family.) Below, the cumulative curve is
+drawn twice: against rank, as the tools draw it, and against log rank, as the previous page did.
+In each drawing, join the curve's two ends with a straight line and mark the point farthest from
+it. The top row is the simulation, where every barcode's kind is known; the bottom row is
+PBMC 1k:
 
-![The farthest point from the chord on four drawings of PBMC 1k, at ranks 1,450, 839, 1,565 and 1,212]({{ '/assets/explained/knee-views.png' | relative_url }})
+![The farthest point from the chord in four drawings, on the simulation coloured by kind with its 1,500 cells marked, above PBMC 1k]({{ '/assets/explained/knee-views.png' | relative_url }})
 
-The rule is the same each time, and the data are the same, but the knee moves: rank 1,450, 839,
-1,565 or 1,212. 10x called 1,222. On the spinal cord nuclei the same four drawings give 15,842,
-2,578, 158,878 and 404 against 10x's 15,257: a factor of 400 between the extremes.
+The rule is the same each time, and so are the data, but the knee moves. The simulation's first
+1,500 barcodes are its cells, so there the right answer is known:
+
+- both cumulative drawings stop exactly at the 1,500th barcode;
+- the log-log drawing stops at the top of the bend, at 902, 598 cells short;
+- linear axes run just past the cliff, to 1,524.
+
+On PBMC 1k the four drawings give 1,450, 839, 1,565 and 1,212, against the 1,222 cells 10x
+called. On the spinal cord nuclei they give 15,842, 2,578, 158,878 and 404, against 10x's 15,257:
+a factor of 400 between the extremes.
 
 A knee is a property of a drawing, not of the data. So a knee rule is two choices: how to draw
 the curve, and how to find the bend in the drawing. Most of the disagreement in this family
-comes from the first choice.
+comes from the first choice. The next two sections explain these numbers: where the farthest
+point sits on any curve ([The chord and the parallel tangent](#the-chord-and-the-parallel-tangent)),
+and why on the cumulative curve it is a threshold
+([On the cumulative curve, a chord is a mean](#on-the-cumulative-curve-a-chord-is-a-mean)).
 
 ## The chord and the parallel tangent
 
